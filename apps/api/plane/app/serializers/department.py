@@ -23,6 +23,9 @@ class DepartmentSerializer(BaseSerializer):
         value = value.strip().upper()
         if value and not re.match(r"^[A-Z0-9]+$", value):
             raise serializers.ValidationError("Prefix can only contain letters and numbers.")
+        # Leaves room for the two-digit number in generated project identifiers (max 10 characters)
+        if len(value) > 8:
+            raise serializers.ValidationError("Prefix can be at most 8 characters.")
         return value
 
     def validate_name(self, value):

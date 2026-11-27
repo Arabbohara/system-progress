@@ -178,6 +178,8 @@
   "project_id_must_be_at_least_1_character": "Project ID must at least be of 1 character",
   "project_id_must_be_at_most_5_characters": "Project ID must at most be of 5 characters",
   "project_id": "Project ID",
+  "project_id_auto_placeholder": "Project ID (auto if blank)",
+  "project_id_auto_preview": "Auto: {identifier}",
   "project_id_tooltip_content": "Helps you identify work items in the project uniquely. Max 50 characters.",
   "description_placeholder": "Description",
   "only_alphanumeric_non_latin_characters_allowed": "Only Alphanumeric & Non-latin characters are allowed.",

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 // types
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -23,6 +23,7 @@ import { WorkspaceMembersList } from "@/components/workspace/settings/members-li
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SendWorkspaceInvitationModal } from "@/components/workspace/members";
 // hooks
+import { useDepartment } from "@/hooks/store/use-department";
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -42,7 +43,13 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
     workspace: { workspaceMemberIds, inviteMembersToWorkspace, filtersStore },
   } = useMember();
   const { currentWorkspace } = useWorkspace();
+  const { fetchDepartments, fetchDepartmentMembers } = useDepartment();
   const { t } = useTranslation();
+
+  // The members table shows each member's departments
+  useEffect(() => {
+    void Promise.all([fetchDepartments(workspaceSlug), fetchDepartmentMembers(workspaceSlug)]);
+  }, [workspaceSlug, fetchDepartments, fetchDepartmentMembers]);
 
   // derived values
   const canPerformWorkspaceAdminActions = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);

@@ -40,7 +40,8 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
   const { t } = useTranslation();
   const { addProjectToFavorites, createProject, updateProject } = useProject();
   // states
-  const [shouldAutoSyncIdentifier, setShouldAutoSyncIdentifier] = useState(true);
+  // Identifier the server will assign if the field is left blank (shown as the placeholder)
+  const [identifierPreview, setIdentifierPreview] = useState<string | null>(null);
   // form info
   const methods = useForm<TProject>({
     defaultValues: { ...getProjectFormValues(), ...data },
@@ -166,7 +167,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
 
   const handleClose = () => {
     onClose();
-    setShouldAutoSyncIdentifier(true);
+    setIdentifierPreview(null);
     setTimeout(() => {
       reset();
     }, 300);
@@ -178,13 +179,8 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
 
       <form onSubmit={handleSubmit(onSubmit)} className="px-3">
         <div className="mt-9 space-y-6 pb-5">
-          <ProjectCommonAttributes
-            setValue={setValue}
-            isMobile={isMobile}
-            shouldAutoSyncIdentifier={shouldAutoSyncIdentifier}
-            setShouldAutoSyncIdentifier={setShouldAutoSyncIdentifier}
-          />
-          <ProjectAttributes isMobile={isMobile} />
+          <ProjectCommonAttributes setValue={setValue} isMobile={isMobile} identifierPreview={identifierPreview} />
+          <ProjectAttributes isMobile={isMobile} setIdentifierPreview={setIdentifierPreview} />
         </div>
         <ProjectCreateButtons handleClose={handleClose} />
       </form>

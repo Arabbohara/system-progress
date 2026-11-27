@@ -30,6 +30,11 @@ from plane.bgtasks.event_tracking_task import track_event
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
+from plane.utils.department_access import (
+    InvalidDepartmentAccess,
+    apply_invite_department_access,
+    parse_department_access,
+)
 from plane.utils.host import base_host
 from plane.utils.analytics_events import USER_JOINED_WORKSPACE, USER_INVITED_TO_WORKSPACE
 from .. import BaseViewSet
@@ -86,6 +91,17 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Department access granted on acceptance; per-email entries override the shared list
+        try:
+            shared_departments = parse_department_access(workspace.id, request.data.get("departments"))
+            email_departments = {
+                email.get("email"): parse_department_access(workspace.id, email["departments"])
+                for email in emails
+                if email.get("departments") is not None
+            }
+        except InvalidDepartmentAccess as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+
         workspace_invitations = []
         for email in emails:
             try:
@@ -100,6 +116,12 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                             algorithm="HS256",
                         ),
                         role=email.get("role", 5),
+                        departments=[
+                            {"department_id": department_id, "role": role}
+                            for department_id, role in email_departments.get(
+                                email.get("email"), shared_departments
+                            ).items()
+                        ],
                         created_by=request.user,
                     )
                 )
@@ -216,6 +238,8 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                             role=workspace_invite.role,
                         )
 
+                    apply_invite_department_access(workspace_invite, user.id)
+
                     # Set the user last_workspace_id to the accepted workspace
                     user.last_workspace_id = workspace_invite.workspace.id
                     user.save()
@@ -317,6 +341,9 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
             ],
             ignore_conflicts=True,
         )
+
+        for invitation in workspace_invitations:
+            apply_invite_department_access(invitation, request.user.id)
 
         # Delete joined workspace invites
         workspace_invitations.delete()

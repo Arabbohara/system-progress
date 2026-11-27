@@ -6,7 +6,7 @@
 
 // services
 import { API_BASE_URL } from "@plane/constants";
-import type { TDepartment, TDepartmentMember } from "@plane/types";
+import type { TDepartment, TDepartmentAccess, TDepartmentMember } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
 export class DepartmentService extends APIService {
@@ -36,6 +36,28 @@ export class DepartmentService extends APIService {
     data: Partial<TDepartment>
   ): Promise<TDepartment> {
     return this.patch(`/api/workspaces/${workspaceSlug}/departments/${departmentId}/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** Identifier the next project created in this department will get, or null when it has no prefix */
+  async getNextProjectIdentifier(workspaceSlug: string, departmentId: string): Promise<string | null> {
+    return this.get(`/api/workspaces/${workspaceSlug}/departments/${departmentId}/next-identifier/`)
+      .then((response) => response?.data?.identifier ?? null)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** Replace every department the member belongs to; departments not listed are left */
+  async setMemberDepartmentAccess(
+    workspaceSlug: string,
+    memberId: string,
+    departments: TDepartmentAccess[]
+  ): Promise<TDepartmentMember[]> {
+    return this.put(`/api/workspaces/${workspaceSlug}/members/${memberId}/departments/`, { departments })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

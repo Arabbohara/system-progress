@@ -120,7 +120,7 @@ export const DepartmentSelect = observer(function DepartmentSelect(props: Props)
                 />
                 <Input
                   value={newPrefix}
-                  onChange={(e) => setNewPrefix(e.target.value.toUpperCase().slice(0, 10))}
+                  onChange={(e) => setNewPrefix(e.target.value.toUpperCase().slice(0, 8))}
                   placeholder="VGL"
                   className="text-12 uppercase"
                 />

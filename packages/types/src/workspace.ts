@@ -7,7 +7,7 @@
 import type { TPaginationInfo } from "./common";
 import type { ICycle } from "./cycle";
 import type { TUserPermissions } from "./enums";
-import type { TProjectMembership } from "./project";
+import type { TDepartmentAccess, TProjectMembership } from "./project";
 import type { IUser, IUserLite } from "./users";
 import type { TLoginMediums } from "./instance";
 import type { IWorkspaceViewProps } from "./view-props";
@@ -61,6 +61,8 @@ export interface IWorkspaceMemberInvitation {
 
 export interface IWorkspaceBulkInviteFormData {
   emails: { email: string; role: TUserPermissions }[];
+  /** Department access every invitee gets once they accept */
+  departments?: TDepartmentAccess[];
 }
 
 export type Properties = {

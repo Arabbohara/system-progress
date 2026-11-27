@@ -20,13 +20,13 @@ import { cn, projectIdentifierSanitizer, getTabIndex } from "@plane/utils";
 type Props = {
   setValue: UseFormSetValue<TProject>;
   isMobile: boolean;
-  shouldAutoSyncIdentifier: boolean;
-  setShouldAutoSyncIdentifier: (value: boolean) => void;
+  /** Identifier the server will assign when the field is left blank, e.g. "GSH10" */
+  identifierPreview?: string | null;
   handleFormOnChange?: () => void;
 };
 
 function ProjectCommonAttributes(props: Props) {
-  const { setValue, isMobile, shouldAutoSyncIdentifier, setShouldAutoSyncIdentifier, handleFormOnChange } = props;
+  const { isMobile, identifierPreview, handleFormOnChange } = props;
   const {
     formState: { errors },
     control,
@@ -35,14 +35,9 @@ function ProjectCommonAttributes(props: Props) {
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
   const { t } = useTranslation();
 
+  // The name no longer fills the identifier: a blank identifier is assigned by the server
   const handleNameChange =
     (onChange: (event: ChangeEvent<HTMLInputElement>) => void) => (e: ChangeEvent<HTMLInputElement>) => {
-      if (!shouldAutoSyncIdentifier) {
-        onChange(e);
-        return;
-      }
-      if (e.target.value === "") setValue("identifier", "");
-      else setValue("identifier", projectIdentifierSanitizer(e.target.value).substring(0, 10));
       onChange(e);
       handleFormOnChange?.();
     };
@@ -50,7 +45,6 @@ function ProjectCommonAttributes(props: Props) {
   const handleIdentifierChange = (onChange: (value: string) => void) => (e: ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     const alphanumericValue = projectIdentifierSanitizer(value);
-    setShouldAutoSyncIdentifier(false);
     onChange(alphanumericValue);
     handleFormOnChange?.();
   };
@@ -88,17 +82,15 @@ function ProjectCommonAttributes(props: Props) {
           control={control}
           name="identifier"
           rules={{
-            required: t("project_id_is_required"),
+            // Optional: left blank, the server assigns "<department prefix><NN>" (or "PRJ<NN>")
             // allow only alphanumeric & non-latin characters
             validate: (value) =>
-              /^[ÇŞĞIİÖÜA-Z0-9]+$/.test(value.toUpperCase()) || t("only_alphanumeric_non_latin_characters_allowed"),
-            minLength: {
-              value: 1,
-              message: t("project_id_min_char"),
-            },
+              !value ||
+              /^[ÇŞĞIİÖÜA-Z0-9]+$/.test(value.toUpperCase()) ||
+              t("only_alphanumeric_non_latin_characters_allowed"),
             maxLength: {
               value: 10,
-              message: t("project_id_max_char"),
+              message: t("project_id_max_char", { max: 10 }),
             },
           }}
           render={({ field: { value, onChange } }) => (
@@ -109,7 +101,11 @@ function ProjectCommonAttributes(props: Props) {
               value={value}
               onChange={handleIdentifierChange(onChange)}
               hasError={Boolean(errors.identifier)}
-              placeholder={t("project_id")}
+              placeholder={
+                identifierPreview
+                  ? t("project_id_auto_preview", { identifier: identifierPreview })
+                  : t("project_id_auto_placeholder")
+              }
               className={cn("focus:border-blue-400 w-full pr-7 text-11", {
                 uppercase: value,
               })}

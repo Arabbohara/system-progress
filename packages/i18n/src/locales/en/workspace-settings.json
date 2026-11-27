@@ -100,7 +100,18 @@
         "via_department": "via {name}",
         "via_department_tooltip": "Added through a department. Leaving the department removes this access.",
         "join_all": "Join all departments",
-        "joined_all_toast": "{count, plural, one {Joined # department} other {Joined # departments}}"
+        "joined_all_toast": "{count, plural, one {Joined # department} other {Joined # departments}}",
+        "member_access_title": "Department access",
+        "member_access_description": "Choose what this member can do in each department's projects.",
+        "invite_access_description": "Department access is granted when the invite is accepted.",
+        "access_none": "No access",
+        "access_view": "View",
+        "access_edit": "Edit",
+        "access_admin": "Admin",
+        "access_view_hint": "Sees every work item but can't change anything.",
+        "access_edit_hint": "Creates and updates work items.",
+        "access_admin_hint": "Also manages project settings and members.",
+        "member_access_saved_toast": "Department access updated"
       },
       "billing_and_plans": {
         "heading": "Billing & Plans",

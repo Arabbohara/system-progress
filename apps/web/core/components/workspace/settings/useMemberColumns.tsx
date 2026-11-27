@@ -11,6 +11,7 @@ import { useTranslation } from "@plane/i18n";
 import { renderFormattedDate } from "@plane/utils";
 import { MemberHeaderColumn } from "@/components/project/member-header-column";
 import type { RowData } from "@/components/workspace/settings/member-columns";
+import { MemberDepartmentsColumn } from "@/components/workspace/members/department-access";
 import { AccountTypeColumn, NameColumn } from "@/components/workspace/settings/member-columns";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -106,6 +107,20 @@ export const useMemberColumns = () => {
         />
       ),
       tdRender: (rowData: RowData) => <AccountTypeColumn rowData={rowData} workspaceSlug={workspaceSlug} />,
+    },
+
+    {
+      key: "Departments",
+      content: t("workspace_settings.settings.departments.title"),
+      tdRender: (rowData: RowData) =>
+        isSuspended(rowData) ? null : (
+          <MemberDepartmentsColumn
+            workspaceSlug={workspaceSlug?.toString() ?? ""}
+            memberId={rowData.member.id}
+            memberName={rowData.member.display_name || rowData.member.email || ""}
+            canEdit={isAdmin}
+          />
+        ),
     },
 
     {

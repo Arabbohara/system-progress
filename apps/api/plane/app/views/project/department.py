@@ -15,7 +15,14 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import DepartmentMemberSerializer, DepartmentSerializer
 from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.db.models import Department, DepartmentMember, ProjectMember, Workspace, WorkspaceMember
-from plane.utils.department_access import revoke_department_member_access, sync_department_member_access
+from plane.utils.department_access import (
+    InvalidDepartmentAccess,
+    parse_department_access,
+    revoke_department_member_access,
+    set_member_department_access,
+    sync_department_member_access,
+)
+from plane.utils.project_identifier import next_department_identifier
 
 DEPARTMENT_ROLES = [ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value]
 
@@ -62,6 +69,15 @@ class DepartmentViewSet(BaseViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    def next_identifier(self, request, slug, pk=None):
+        """Preview the identifier the next project created in this department will get."""
+        department = self.get_queryset().get(pk=pk)
+        if not department.prefix:
+            return Response({"identifier": None}, status=status.HTTP_200_OK)
+        identifier = next_department_identifier(department.workspace_id, department.prefix)
+        return Response({"identifier": identifier}, status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def destroy(self, request, slug, pk=None):
@@ -191,6 +207,32 @@ class DepartmentMemberViewSet(BaseViewSet):
             revoke_department_member_access(department_member.department_id, department_member.member_id)
             department_member.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MemberDepartmentAccessEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def put(self, request, slug, member_id):
+        """
+        Set every department a member belongs to, with their role in each:
+        ``{"departments": [{"department_id": ..., "role": 5|15|20}]}``. Unlisted departments are left.
+        """
+        workspace = Workspace.objects.get(slug=slug)
+        if not WorkspaceMember.objects.filter(workspace=workspace, member_id=member_id, is_active=True).exists():
+            return Response(
+                {"error": "The user is not an active member of the workspace"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            access = parse_department_access(workspace.id, request.data.get("departments"))
+        except InvalidDepartmentAccess as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+
+        set_member_department_access(workspace.id, member_id, access)
+
+        department_members = DepartmentMember.objects.filter(workspace=workspace, member_id=member_id)
+        serializer = DepartmentMemberSerializer(department_members, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class DepartmentJoinEndpoint(BaseAPIView):

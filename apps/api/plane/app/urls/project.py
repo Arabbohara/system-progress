@@ -22,6 +22,7 @@ from plane.app.views import (
     DepartmentMemberViewSet,
     DepartmentJoinEndpoint,
     DepartmentBulkJoinEndpoint,
+    MemberDepartmentAccessEndpoint,
 )
 
 
@@ -64,6 +65,11 @@ urlpatterns = [
         name="department",
     ),
     path(
+        "workspaces/<str:slug>/departments/<uuid:pk>/next-identifier/",
+        DepartmentViewSet.as_view({"get": "next_identifier"}),
+        name="department-next-identifier",
+    ),
+    path(
         "workspaces/<str:slug>/departments/members/",
         DepartmentMemberViewSet.as_view({"get": "list"}),
         name="department-members",
@@ -77,6 +83,11 @@ urlpatterns = [
         "workspaces/<str:slug>/departments/<uuid:department_id>/members/<uuid:pk>/",
         DepartmentMemberViewSet.as_view({"patch": "partial_update", "delete": "destroy"}),
         name="department-members",
+    ),
+    path(
+        "workspaces/<str:slug>/members/<uuid:member_id>/departments/",
+        MemberDepartmentAccessEndpoint.as_view(),
+        name="member-department-access",
     ),
     path(
         "workspaces/<str:slug>/departments/join/",

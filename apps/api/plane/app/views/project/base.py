@@ -43,6 +43,7 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.department_access import sync_project_department_access
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.project_identifier import resolve_department_identifier
 
 
 class ProjectViewSet(BaseViewSet):
@@ -261,7 +262,11 @@ class ProjectViewSet(BaseViewSet):
     def create(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
 
-        serializer = ProjectSerializer(data={**request.data}, context={"workspace_id": workspace.id})
+        data = {**request.data}
+        # A blank identifier becomes "<department prefix><NN>" (or "PRJ<NN>"); see resolve_department_identifier
+        data["identifier"] = resolve_department_identifier(workspace.id, data.get("department"), data.get("identifier"))
+
+        serializer = ProjectSerializer(data=data, context={"workspace_id": workspace.id})
         if serializer.is_valid():
             serializer.save()
 

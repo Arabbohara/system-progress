@@ -29,6 +29,7 @@ from .project.department import (
     DepartmentMemberViewSet,
     DepartmentJoinEndpoint,
     DepartmentBulkJoinEndpoint,
+    MemberDepartmentAccessEndpoint,
 )
 
 from .user.base import (

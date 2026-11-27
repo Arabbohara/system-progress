@@ -239,6 +239,8 @@ class WorkspaceMemberInvite(BaseModel):
     message = models.TextField(null=True)
     responded_at = models.DateTimeField(null=True)
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=5)
+    # Department access granted when the invite is accepted: [{"department_id": "<uuid>", "role": 5|15|20}]
+    departments = models.JSONField(default=list, blank=True)
 
     class Meta:
         unique_together = ["email", "workspace", "deleted_at"]

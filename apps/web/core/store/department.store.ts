@@ -8,7 +8,7 @@ import { set, sortBy } from "lodash-es";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // types
-import type { TDepartment, TDepartmentMember } from "@plane/types";
+import type { TDepartment, TDepartmentAccess, TDepartmentMember } from "@plane/types";
 // services
 import { DepartmentService } from "@/services/project";
 // store
@@ -40,6 +40,12 @@ export interface IDepartmentStore {
     data: Partial<Pick<TDepartmentMember, "role" | "full_access">>
   ) => Promise<TDepartmentMember>;
   removeDepartmentMember: (workspaceSlug: string, departmentId: string, departmentMemberId: string) => Promise<void>;
+  getMemberDepartments: (memberId: string) => TDepartmentMember[];
+  setMemberDepartmentAccess: (
+    workspaceSlug: string,
+    memberId: string,
+    departments: TDepartmentAccess[]
+  ) => Promise<TDepartmentMember[]>;
   joinDepartment: (workspaceSlug: string, departmentId: string) => Promise<TDepartmentMember>;
   /** Join every department the current user is not in yet, or only `departmentIds` */
   joinDepartments: (workspaceSlug: string, departmentIds?: string[]) => Promise<TDepartmentMember[]>;
@@ -67,6 +73,7 @@ export class DepartmentStore implements IDepartmentStore {
       addDepartmentMembers: action,
       updateDepartmentMember: action,
       removeDepartmentMember: action,
+      setMemberDepartmentAccess: action,
       joinDepartment: action,
       joinDepartments: action,
       leaveDepartment: action,
@@ -216,6 +223,24 @@ export class DepartmentStore implements IDepartmentStore {
     });
     if (departmentMember?.member_id === this.rootStore.user.data?.id)
       await this.refreshCurrentUserProjects(workspaceSlug);
+  };
+
+  getMemberDepartments = computedFn((memberId: string) =>
+    Object.values(this.departmentMemberMap).filter((departmentMember) => departmentMember.member_id === memberId)
+  );
+
+  setMemberDepartmentAccess = async (workspaceSlug: string, memberId: string, departments: TDepartmentAccess[]) => {
+    const response = await this.departmentService.setMemberDepartmentAccess(workspaceSlug, memberId, departments);
+    runInAction(() => {
+      Object.values(this.departmentMemberMap).forEach((departmentMember) => {
+        if (departmentMember.member_id === memberId) delete this.departmentMemberMap[departmentMember.id];
+      });
+      response.forEach((departmentMember) => {
+        set(this.departmentMemberMap, [departmentMember.id], departmentMember);
+      });
+    });
+    if (memberId === this.rootStore.user.data?.id) await this.refreshCurrentUserProjects(workspaceSlug);
+    return response;
   };
 
   joinDepartment = async (workspaceSlug: string, departmentId: string) => {

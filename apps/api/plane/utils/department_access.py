@@ -15,10 +15,11 @@ here, so leaving a department only removes the access that the department grante
 """
 
 # Django imports
+from django.core.exceptions import ValidationError
 from django.db import transaction
 
 # Module imports
-from plane.db.models import DepartmentMember, Project, ProjectMember, WorkspaceMember
+from plane.db.models import Department, DepartmentMember, Project, ProjectMember, WorkspaceMember
 from plane.db.models.project import ProjectNetwork
 
 ADMIN = 20
@@ -61,6 +62,10 @@ def _grant(project_ids, member_id, role, department_id, workspace_id, reactivate
     Give the member access to the projects. ``reactivate=False`` leaves deactivated rows alone so a
     project admin's manual removal survives role and access syncs.
     """
+    if role == GUEST and project_ids:
+        # Department "view" access means seeing every work item, which guests only do with this setting on
+        Project.objects.filter(id__in=project_ids, guest_view_all_features=False).update(guest_view_all_features=True)
+
     existing = {
         str(project_member.project_id): project_member
         for project_member in ProjectMember.objects.filter(project_id__in=project_ids, member_id=member_id)
@@ -198,6 +203,108 @@ def resync_member_department_roles(workspace_id, member_id):
     """Call after a workspace role change so department-granted project roles follow it."""
     for department_member in DepartmentMember.objects.filter(workspace_id=workspace_id, member_id=member_id):
         sync_department_member_access(department_member, reactivate=False)
+
+
+DEPARTMENT_ROLES = (ADMIN, MEMBER, GUEST)
+
+
+class InvalidDepartmentAccess(ValueError):
+    pass
+
+
+def parse_department_access(workspace_id, entries):
+    """
+    Validate ``[{"department_id": ..., "role": 5|15|20}, ...]`` and return ``{department_id: role}``.
+    Raises InvalidDepartmentAccess for malformed input or departments outside the workspace.
+    """
+    if entries is None:
+        return {}
+    if not isinstance(entries, list):
+        raise InvalidDepartmentAccess("`departments` must be a list")
+
+    access = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise InvalidDepartmentAccess("Each department entry must be an object")
+        role = entry.get("role")
+        if role not in DEPARTMENT_ROLES:
+            raise InvalidDepartmentAccess("Invalid department role")
+        access[str(entry.get("department_id"))] = role
+
+    if access:
+        try:
+            found = {
+                str(department_id)
+                for department_id in Department.objects.filter(
+                    workspace_id=workspace_id, pk__in=access.keys()
+                ).values_list("id", flat=True)
+            }
+        except (ValueError, ValidationError):
+            raise InvalidDepartmentAccess("Invalid department")
+        if found != set(access.keys()):
+            raise InvalidDepartmentAccess("Invalid department")
+    return access
+
+
+def set_member_department_access(workspace_id, member_id, access, remove_missing=True):
+    """
+    Make the member's department memberships match ``{department_id: role}``.
+
+    Departments an admin assigns grant every project (``full_access``). With ``remove_missing``
+    the member leaves departments not listed; without it, existing memberships are only added to.
+    """
+    with transaction.atomic():
+        existing = {
+            str(department_member.department_id): department_member
+            for department_member in DepartmentMember.objects.filter(workspace_id=workspace_id, member_id=member_id)
+        }
+
+        for department_id, role in access.items():
+            department_member = existing.get(department_id)
+            if department_member is None:
+                department_member = DepartmentMember.objects.create(
+                    workspace_id=workspace_id,
+                    department_id=department_id,
+                    member_id=member_id,
+                    role=role,
+                    full_access=True,
+                )
+                sync_department_member_access(department_member)
+            elif department_member.role != role or not department_member.full_access:
+                regained_full_access = not department_member.full_access
+                department_member.role = role
+                department_member.full_access = True
+                department_member.save(update_fields=["role", "full_access", "updated_at"])
+                sync_department_member_access(department_member, reactivate=regained_full_access)
+
+        if remove_missing:
+            for department_id, department_member in existing.items():
+                if department_id not in access:
+                    revoke_department_member_access(department_member.department_id, member_id)
+                    department_member.delete()
+
+
+def apply_invite_department_access(invite, member_id):
+    """Grant the department access chosen when the member was invited (call once they are a workspace member)."""
+    try:
+        access = parse_department_access(invite.workspace_id, invite.departments)
+    except InvalidDepartmentAccess:
+        # A department deleted since the invite was sent: grant the ones that still exist
+        valid_ids = {
+            str(department_id)
+            for department_id in Department.objects.filter(workspace_id=invite.workspace_id).values_list(
+                "id", flat=True
+            )
+        }
+        access = {
+            str(entry.get("department_id")): entry.get("role")
+            for entry in invite.departments or []
+            if isinstance(entry, dict)
+            and str(entry.get("department_id")) in valid_ids
+            and entry.get("role") in DEPARTMENT_ROLES
+        }
+    if access:
+        set_member_department_access(invite.workspace_id, member_id, access, remove_missing=False)
 
 
 def remove_workspace_member_departments(workspace_id, member_id):

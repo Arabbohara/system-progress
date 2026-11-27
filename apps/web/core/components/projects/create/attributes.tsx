@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { useRef } from "react";
+import { useParams } from "next/navigation";
 import { Controller, useFormContext } from "react-hook-form";
 // plane imports
 import { NETWORK_CHOICES, ETabIndices } from "@plane/constants";
@@ -15,27 +17,37 @@ import { getTabIndex } from "@plane/utils";
 import { MemberDropdown } from "@/components/dropdowns/member/dropdown";
 import { DepartmentSelect } from "@/components/project/department-select";
 import { ProjectNetworkIcon } from "@/components/project/project-network-icon";
-// hooks
-import { useProject } from "@/hooks/store/use-project";
+// services
+import { DepartmentService } from "@/services/project/department.service";
 
 type Props = {
   isMobile?: boolean;
+  setIdentifierPreview?: (identifier: string | null) => void;
 };
 
+const departmentService = new DepartmentService();
+
 function ProjectAttributes(props: Props) {
-  const { isMobile = false } = props;
+  const { isMobile = false, setIdentifierPreview } = props;
+  const { workspaceSlug } = useParams();
   const { t } = useTranslation();
   const { control, setValue } = useFormContext<IProject>();
-  const { totalProjectIds, getPartialProjectById } = useProject();
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
+  // Ignores responses for a department the user has already switched away from
+  const latestDepartmentId = useRef<string | null>(null);
 
-  const handleDepartmentChange = (departmentId: string | null, prefix?: string) => {
+  const handleDepartmentChange = async (departmentId: string | null, prefix?: string) => {
     setValue("department", departmentId);
-    if (prefix) {
-      const existingCount = (totalProjectIds ?? []).filter(
-        (projectId) => getPartialProjectById(projectId)?.department === departmentId
-      ).length;
-      setValue("identifier", `${prefix}${existingCount + 1}`, { shouldValidate: true });
+    latestDepartmentId.current = departmentId;
+    setIdentifierPreview?.(null);
+    if (!departmentId || !prefix || !workspaceSlug) return;
+
+    // Only a preview for the placeholder: a blank identifier is assigned by the server on create
+    try {
+      const identifier = await departmentService.getNextProjectIdentifier(workspaceSlug.toString(), departmentId);
+      if (latestDepartmentId.current === departmentId) setIdentifierPreview?.(identifier);
+    } catch (error) {
+      console.error("Failed to fetch the next project identifier", error);
     }
   };
 
@@ -48,7 +60,7 @@ function ProjectAttributes(props: Props) {
           render={({ field: { value } }) => (
             <DepartmentSelect
               value={value}
-              onChange={handleDepartmentChange}
+              onChange={(departmentId, prefix) => void handleDepartmentChange(departmentId, prefix)}
               input={false}
               noChevron
               className="h-full"

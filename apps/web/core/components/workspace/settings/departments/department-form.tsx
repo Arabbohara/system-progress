@@ -66,7 +66,7 @@ export function DepartmentForm(props: Props) {
       />
       <Input
         value={prefix}
-        onChange={(e) => setPrefix(e.target.value.toUpperCase().slice(0, 10))}
+        onChange={(e) => setPrefix(e.target.value.toUpperCase().slice(0, 8))}
         placeholder={t("workspace_settings.settings.departments.prefix_placeholder")}
         className="w-36 text-13 uppercase placeholder:normal-case"
       />

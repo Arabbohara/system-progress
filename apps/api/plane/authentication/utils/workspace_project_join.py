@@ -13,6 +13,7 @@ from plane.db.models import (
     WorkspaceMemberInvite,
 )
 from plane.utils.cache import invalidate_cache_directly
+from plane.utils.department_access import apply_invite_department_access
 from plane.bgtasks.event_tracking_task import track_event
 from plane.utils.analytics_events import USER_JOINED_WORKSPACE
 
@@ -36,6 +37,7 @@ def process_workspace_project_invitations(user):
     )
 
     for workspace_member_invite in workspace_member_invites:
+        apply_invite_department_access(workspace_member_invite, user.id)
         invalidate_cache_directly(
             path=f"/api/workspaces/{str(workspace_member_invite.workspace.slug)}/members/",
             url_params=False,

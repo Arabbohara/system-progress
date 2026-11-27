@@ -195,9 +195,10 @@ class TestProjectAPIPost(TestProjectBase):
         response = session_client.post(url, {"identifier": "MN"}, format="json")
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-        # Test missing identifier
+        # A missing identifier is generated ("PRJ01") instead of rejected
         response = session_client.post(url, {"name": "Missing Identifier"}, format="json")
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.data["identifier"] == "PRJ01"
 
     @pytest.mark.django_db
     def test_create_project_with_all_optional_fields(self, session_client, workspace, create_user):

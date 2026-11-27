@@ -31,6 +31,12 @@ export interface TDepartmentMember {
   created_at?: string;
 }
 
+/** A member's role in one department, as sent when inviting or setting department access */
+export type TDepartmentAccess = {
+  department_id: string;
+  role: EUserProjectRoles;
+};
+
 export enum EUserProjectRoles {
   ADMIN = 20,
   MEMBER = 15,

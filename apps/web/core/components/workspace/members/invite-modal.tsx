@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import React from "react";
+import React, { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -17,6 +17,9 @@ import { InvitationFields } from "@/components/workspace/invite-modal/fields";
 import { InvitationForm } from "@/components/workspace/invite-modal/form";
 // hooks
 import { useWorkspaceInvitationActions } from "@/hooks/use-workspace-invitation";
+// local imports
+import type { TDepartmentAccessMap } from "./department-access";
+import { DepartmentAccessPicker, toDepartmentAccessList } from "./department-access";
 
 export type TSendWorkspaceInvitationModalProps = {
   isOpen: boolean;
@@ -32,10 +35,16 @@ export const SendWorkspaceInvitationModal = observer(function SendWorkspaceInvit
   const { t } = useTranslation();
   // router
   const { workspaceSlug } = useParams();
+  // Department access shared by everyone in this invite
+  const [departmentAccess, setDepartmentAccess] = useState<TDepartmentAccessMap>({});
   // derived values
   const { control, fields, formState, remove, onFormSubmit, handleClose, appendField } = useWorkspaceInvitationActions({
-    onSubmit,
-    onClose,
+    onSubmit: (data) =>
+      onSubmit({ ...data, departments: toDepartmentAccessList(departmentAccess) })?.then(() => setDepartmentAccess({})),
+    onClose: () => {
+      onClose();
+      setDepartmentAccess({});
+    },
   });
 
   return (
@@ -60,6 +69,23 @@ export const SendWorkspaceInvitationModal = observer(function SendWorkspaceInvit
           formState={formState}
           remove={remove}
         />
+        <div className="mt-5 space-y-2">
+          <div>
+            <h4 className="text-body-sm-medium text-primary">
+              {t("workspace_settings.settings.departments.member_access_title")}
+            </h4>
+            <p className="text-body-xs-regular text-tertiary">
+              {t("workspace_settings.settings.departments.invite_access_description")}
+            </p>
+          </div>
+          <div className="max-h-60 overflow-y-auto">
+            <DepartmentAccessPicker
+              workspaceSlug={workspaceSlug.toString()}
+              value={departmentAccess}
+              onChange={setDepartmentAccess}
+            />
+          </div>
+        </div>
       </InvitationForm>
     </ModalCore>
   );

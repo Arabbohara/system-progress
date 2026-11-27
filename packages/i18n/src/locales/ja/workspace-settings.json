@@ -100,7 +100,18 @@
         "via_department": "{name}経由",
         "via_department_tooltip": "部署を通じて追加されました。部署から退出すると、このアクセスは削除されます。",
         "join_all": "すべての部署に参加",
-        "joined_all_toast": "{count, plural, one {#件の部署に参加しました} other {#件の部署に参加しました}}"
+        "joined_all_toast": "{count, plural, one {#件の部署に参加しました} other {#件の部署に参加しました}}",
+        "member_access_title": "部署の権限",
+        "member_access_description": "部署ごとに、このメンバーがプロジェクトでできることを選択します。",
+        "invite_access_description": "部署の権限は、招待が承認されたときに付与されます。",
+        "access_none": "権限なし",
+        "access_view": "閲覧",
+        "access_edit": "編集",
+        "access_admin": "管理",
+        "access_view_hint": "すべての作業項目を閲覧できますが、変更はできません。",
+        "access_edit_hint": "作業項目を作成・更新できます。",
+        "access_admin_hint": "プロジェクトの設定とメンバーも管理できます。",
+        "member_access_saved_toast": "部署の権限を更新しました"
       },
       "billing_and_plans": {
         "heading": "請求とプラン",
