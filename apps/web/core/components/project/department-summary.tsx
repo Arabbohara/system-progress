@@ -95,6 +95,12 @@ export const ProjectDepartmentSummary = observer(function ProjectDepartmentSumma
                         className="flex items-center gap-2 py-1.5 pr-4 pl-10 text-13 text-secondary hover:bg-surface-1 hover:text-primary"
                       >
                         <Logo logo={project.logo_props} size={14} />
+                        <span
+                          className="font-mono w-24 flex-shrink-0 truncate text-12 font-medium text-tertiary"
+                          title={project.identifier}
+                        >
+                          {project.identifier}
+                        </span>
                         <span className="flex-1 truncate">{project.name}</span>
                         <span className="h-1.5 w-16 flex-shrink-0 overflow-hidden rounded-full bg-surface-2">
                           <span
