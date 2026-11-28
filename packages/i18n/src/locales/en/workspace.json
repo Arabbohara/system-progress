@@ -425,6 +425,10 @@
       "on_time": "On time",
       "role_lead": "Lead",
       "role_assignee": "Assignee",
+      "project_breakdown": "Projects (click a project to see its completed work items)",
+      "completed_in_period": "{count} completed",
+      "role_worked": "Worked on",
+      "no_projects": "No projects or completed work in this period.",
       "hide_inactive": "Hide members with no activity"
     },
     "filters": {

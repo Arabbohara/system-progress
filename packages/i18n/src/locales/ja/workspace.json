@@ -425,6 +425,10 @@
       "on_time": "期限内",
       "role_lead": "リーダー",
       "role_assignee": "担当者",
+      "project_breakdown": "プロジェクト別（クリックで完了した作業項目を表示）",
+      "completed_in_period": "完了 {count}件",
+      "role_worked": "作業のみ",
+      "no_projects": "この期間の担当プロジェクト・完了作業はありません。",
       "hide_inactive": "活動のないメンバーを隠す"
     },
     "filters": {
