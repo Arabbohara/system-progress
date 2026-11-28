@@ -1,7 +1,14 @@
 {
   "project_departments": {
     "title": "部門別プロジェクト数",
-    "total_projects": "{count, plural, one {#件のプロジェクト} other {#件のプロジェクト}}"
+    "total_projects": "{count, plural, one {#件のプロジェクト} other {#件のプロジェクト}}",
+    "view_departments": "部門別",
+    "view_lead_timeline": "担当者別タイムライン",
+    "lead": "担当者",
+    "no_lead": "担当者なし",
+    "no_dates": "日付なし",
+    "timeline_hint": "棒は、プロジェクト内の作業項目の最も早い開始日から最も遅い期限までを表します。",
+    "today": "今日"
   },
   "project_view": {
     "sort_by": {

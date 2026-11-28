@@ -62,6 +62,9 @@ export interface IPartialProject {
   network?: number;
   department?: string | null;
   progress?: number;
+  /** Earliest work-item start date / latest due date (YYYY-MM-DD), from the project list */
+  timeline_start?: string | null;
+  timeline_end?: string | null;
   // Timestamps
   created_at?: Date;
   updated_at?: Date;

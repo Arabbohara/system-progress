@@ -1,7 +1,14 @@
 {
   "project_departments": {
     "title": "Projects by department",
-    "total_projects": "{count, plural, one {# project} other {# projects}}"
+    "total_projects": "{count, plural, one {# project} other {# projects}}",
+    "view_departments": "By department",
+    "view_lead_timeline": "Timeline by lead",
+    "lead": "Lead",
+    "no_lead": "No lead",
+    "no_dates": "No dates",
+    "timeline_hint": "Each bar runs from the earliest start date to the latest due date of the project's work items.",
+    "today": "Today"
   },
   "project_view": {
     "sort_by": {

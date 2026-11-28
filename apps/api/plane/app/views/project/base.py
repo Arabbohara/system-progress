@@ -8,7 +8,7 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Exists, F, OuterRef, Prefetch, Q, Subquery, Count
+from django.db.models import Exists, F, Max, Min, OuterRef, Prefetch, Q, Subquery, Count
 from django.utils import timezone
 
 # Third Party imports
@@ -29,6 +29,7 @@ from plane.db.models import (
     UserFavorite,
     DeployBoard,
     Intake,
+    Issue,
     Project,
     ProjectIdentifier,
     ProjectMember,
@@ -173,12 +174,29 @@ class ProjectViewSet(BaseViewSet):
             )
             .annotate(inbox_view=F("intake_view"))
             .annotate(sort_order=Subquery(sort_order))
+            # Span of the project's work items, drawn as the bar on the by-lead timeline
+            .annotate(
+                timeline_start=Subquery(
+                    Issue.issue_objects.filter(project_id=OuterRef("pk"))
+                    .values("project_id")
+                    .annotate(date=Min("start_date"))
+                    .values("date")[:1]
+                ),
+                timeline_end=Subquery(
+                    Issue.issue_objects.filter(project_id=OuterRef("pk"))
+                    .values("project_id")
+                    .annotate(date=Max("target_date"))
+                    .values("date")[:1]
+                ),
+            )
             .distinct()
         ).values(
             "id",
             "name",
             "identifier",
             "sort_order",
+            "timeline_start",
+            "timeline_end",
             "logo_props",
             "member_role",
             "intake_count",
