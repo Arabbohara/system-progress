@@ -138,7 +138,9 @@ services:
 
   plane-minio:
     container_name: plane-minio
-    image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+    # vegecoop: keep the MinIO image already on the instance. Upstream v1.4.3 moved to
+    # docker.io/pgsty/silo; switching the store that holds uploads is a separate, planned change.
+    image: minio/minio
     restart: always
     command: server /export --console-address ":9090"
     mem_limit: 200m
