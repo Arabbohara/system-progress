@@ -412,7 +412,7 @@
     "view": {
       "members": "By member",
       "projects": "By project",
-      "evaluation": "Evaluation"
+      "evaluation": "Summary"
     },
     "evaluation": {
       "description": "Everyone's results for the period side by side. Click a row to see the work items they completed.",

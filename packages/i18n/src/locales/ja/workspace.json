@@ -412,7 +412,7 @@
     "view": {
       "members": "メンバー別",
       "projects": "プロジェクト別",
-      "evaluation": "評価"
+      "evaluation": "サマリー"
     },
     "evaluation": {
       "description": "期間内の成果をメンバーごとに一覧で比較できます。行をクリックすると、完了した作業項目を確認できます。",
