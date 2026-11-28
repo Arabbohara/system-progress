@@ -13,7 +13,9 @@
 	rate_limit {
 		zone static {
 			key {client_ip}
-			events 300
+			# vegecoop: the whole office shares one public IP and a page load fetches many
+			# asset chunks, so upstream's 300/min returned 429 to staff
+			events 6000
 			window 1m
 		}
 	}
