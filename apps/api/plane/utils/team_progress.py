@@ -211,3 +211,176 @@ def build_member_project_progress(workspace, user):
             }
         )
     return result
+
+
+EVALUATION_ITEMS_PER_MEMBER = 100
+HIGH_PRIORITIES = ("urgent", "high")
+
+
+def effective_project_status(project):
+    """On hold is set by hand; a project counts as completed when marked so or at 100% progress."""
+    if project.status == "on_hold":
+        return "on_hold"
+    if project.status == "completed" or project.progress >= 100:
+        return "completed"
+    return "in_progress"
+
+
+def _workspace_people(workspace):
+    member_departments = {}
+    for member_id, department_id in DepartmentMember.objects.filter(
+        workspace_id=workspace.id, department__deleted_at__isnull=True
+    ).values_list("member_id", "department_id"):
+        member_departments.setdefault(member_id, []).append(department_id)
+    return [
+        (workspace_member, member_departments.get(workspace_member.member_id, []))
+        for workspace_member in WorkspaceMember.objects.filter(
+            workspace_id=workspace.id, is_active=True, member__is_bot=False
+        )
+        .select_related("member")
+        .order_by("member__display_name")
+    ]
+
+
+def build_member_evaluation(workspace, start, end):
+    """
+    One row per member for judging the work done in the period: how much they completed,
+    how much of it was on time or high priority, which projects they lead or are assigned to,
+    and the completed work items themselves.
+    """
+    zone = workspace_zone(workspace)
+    since, until = _period_bounds(workspace, start, end)
+    today = datetime.now(zone).date()
+
+    # Completed work counts even if the item or its project was archived afterwards
+    work_items = Issue.objects.filter(workspace_id=workspace.id, is_draft=False).exclude(state__group="triage")
+    assigned = {"issue_assignee__deleted_at__isnull": True, "issue_assignee__assignee__isnull": False}
+
+    completed_rows = (
+        work_items.filter(state__group="completed", completed_at__gte=since, completed_at__lt=until, **assigned)
+        .order_by("-completed_at")
+        .values(
+            "id",
+            "name",
+            "sequence_id",
+            "priority",
+            "completed_at",
+            "target_date",
+            "project_id",
+            project_identifier=F("project__identifier"),
+            project_name=F("project__name"),
+            member_id=F("issue_assignee__assignee_id"),
+        )
+    )
+
+    open_rows = {
+        row["member_id"]: row
+        for row in Issue.issue_objects.filter(workspace_id=workspace.id, state__group__in=OPEN_GROUPS, **assigned)
+        .order_by()
+        .values(member_id=F("issue_assignee__assignee_id"))
+        .annotate(
+            open=Count("id", distinct=True),
+            started=Count("id", filter=Q(state__group="started"), distinct=True),
+            overdue=Count("id", filter=Q(target_date__lt=today), distinct=True),
+        )
+    }
+
+    created_counts = dict(
+        work_items.filter(created_at__gte=since, created_at__lt=until, created_by__isnull=False)
+        .order_by()
+        .values("created_by_id")
+        .annotate(count=Count("id"))
+        .values_list("created_by_id", "count")
+    )
+
+    # Projects each member leads or is assigned to
+    projects = list(
+        Project.objects.filter(workspace_id=workspace.id, archived_at__isnull=True).prefetch_related("assignees")
+    )
+    member_projects = {}
+    for project in projects:
+        info = {
+            **_project_info(project),
+            "priority": project.priority,
+            "status": effective_project_status(project),
+        }
+        if project.project_lead_id:
+            member_projects.setdefault(project.project_lead_id, {})[project.id] = {**info, "role": "lead"}
+        for user in project.assignees.all():
+            member_projects.setdefault(user.id, {}).setdefault(project.id, {**info, "role": "assignee"})
+
+    members = {}
+    for workspace_member, department_ids in _workspace_people(workspace):
+        user = workspace_member.member
+        members[user.id] = {
+            "member_id": user.id,
+            "display_name": user.display_name,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "avatar_url": user.avatar_url,
+            "role": workspace_member.role,
+            "department_ids": department_ids,
+            "completed": 0,
+            "completed_on_time": 0,
+            "completed_late": 0,
+            "completed_no_due_date": 0,
+            "completed_high_priority": 0,
+            "completed_projects": 0,
+            "created": created_counts.get(user.id, 0),
+            "open": open_rows.get(user.id, {}).get("open", 0),
+            "started": open_rows.get(user.id, {}).get("started", 0),
+            "overdue": open_rows.get(user.id, {}).get("overdue", 0),
+            "projects": [],
+            "items": [],
+            "items_truncated": False,
+        }
+
+    for row in completed_rows:
+        member = members.get(row["member_id"])
+        if member is None:
+            continue
+        member["completed"] += 1
+        completed_on = row["completed_at"].astimezone(zone).date()
+        if row["target_date"] is None:
+            member["completed_no_due_date"] += 1
+            on_time = None
+        elif completed_on <= row["target_date"]:
+            member["completed_on_time"] += 1
+            on_time = True
+        else:
+            member["completed_late"] += 1
+            on_time = False
+        if row["priority"] in HIGH_PRIORITIES:
+            member["completed_high_priority"] += 1
+        if len(member["items"]) >= EVALUATION_ITEMS_PER_MEMBER:
+            member["items_truncated"] = True
+            continue
+        member["items"].append(
+            {
+                "id": row["id"],
+                "name": row["name"],
+                "sequence_id": row["sequence_id"],
+                "priority": row["priority"],
+                "completed_at": row["completed_at"],
+                "target_date": row["target_date"],
+                "on_time": on_time,
+                "project_id": row["project_id"],
+                "project_identifier": row["project_identifier"],
+                "project_name": row["project_name"],
+            }
+        )
+
+    for member_id, by_project in member_projects.items():
+        member = members.get(member_id)
+        if member is None:
+            continue
+        member["projects"] = sorted(
+            by_project.values(), key=lambda project: (project["role"] != "lead", project["name"])
+        )
+        member["completed_projects"] = sum(1 for project in by_project.values() if project["status"] == "completed")
+
+    return {
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+        "members": list(members.values()),
+    }

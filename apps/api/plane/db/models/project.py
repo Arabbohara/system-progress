@@ -128,6 +128,22 @@ class Project(BaseModel):
     progress = models.PositiveSmallIntegerField(
         default=0, validators=[MaxValueValidator(100)], verbose_name="Progress Percentage"
     )
+    PRIORITY_CHOICES = (
+        ("urgent", "Urgent"),
+        ("high", "High"),
+        ("medium", "Medium"),
+        ("low", "Low"),
+        ("none", "None"),
+    )
+    priority = models.CharField(max_length=30, choices=PRIORITY_CHOICES, default="none")
+    STATUS_CHOICES = (
+        ("in_progress", "In progress"),
+        ("on_hold", "On hold"),
+        ("completed", "Completed"),
+    )
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default="in_progress")
+    # Staff in charge of the project, besides the lead. Separate from ProjectMember, which is access.
+    assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="assigned_projects", blank=True)
 
     def __init__(self, *args, **kwargs):
         # Track if timezone is provided, if so, don't override it with the workspace timezone when saving

@@ -5,7 +5,13 @@
  */
 
 import { API_BASE_URL } from "@plane/constants";
-import type { TMyProjectProgress, TSlackReportSetting, TSlackReportSettingUpdate, TTeamProgress } from "@plane/types";
+import type {
+  TMyProjectProgress,
+  TSlackReportSetting,
+  TSlackReportSettingUpdate,
+  TTeamEvaluation,
+  TTeamProgress,
+} from "@plane/types";
 import { APIService } from "@/services/api.service";
 
 export class TeamProgressService extends APIService {
@@ -18,6 +24,17 @@ export class TeamProgressService extends APIService {
     period: { start_date?: string; end_date?: string } = {}
   ): Promise<TTeamProgress> {
     return this.get(`/api/workspaces/${workspaceSlug}/team-progress/`, { params: period })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async getTeamEvaluation(
+    workspaceSlug: string,
+    period: { start_date?: string; end_date?: string } = {}
+  ): Promise<TTeamEvaluation> {
+    return this.get(`/api/workspaces/${workspaceSlug}/team-progress/evaluation/`, { params: period })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

@@ -17,6 +17,7 @@ import { IssueLabelService, IssueService } from "@/services/issue";
 import { ProjectService, ProjectStateService, ProjectArchiveService } from "@/services/project";
 // store
 import type { CoreRootStore } from "../root.store";
+import { matchesProjectStatusTab } from "./project-status";
 
 type ProjectOverviewCollapsible = "links" | "attachments" | "milestones";
 
@@ -161,6 +162,8 @@ export class ProjectStore implements IProjectStore {
       currentWorkspaceDisplayFilters: displayFilters,
       currentWorkspaceFilters: filters,
       searchQuery,
+      statusTab,
+      departmentFilter,
     } = this.rootStore.projectRoot.projectFilter;
     if (!workspaceDetails || !displayFilters || !filters) return;
     let workspaceProjects = Object.values(this.projectMap).filter(
@@ -168,7 +171,11 @@ export class ProjectStore implements IProjectStore {
         p.workspace === workspaceDetails.id &&
         (p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           p.identifier.toLowerCase().includes(searchQuery.toLowerCase())) &&
-        shouldFilterProject(p, displayFilters, filters)
+        shouldFilterProject(p, displayFilters, filters) &&
+        // The status tabs only apply to the live list, not the archive
+        (displayFilters.archived_projects ||
+          (matchesProjectStatusTab(p, statusTab) &&
+            (departmentFilter === null || (p.department ?? "") === departmentFilter)))
     );
     workspaceProjects = orderProjects(workspaceProjects, displayFilters.order_by);
     return workspaceProjects.map((p) => p.id);
@@ -607,6 +614,7 @@ export class ProjectStore implements IProjectStore {
           set(this.projectMap, [projectId, "archived_at"], response.archived_at);
           this.rootStore.favorite.removeFavoriteFromStore(projectId);
         });
+        return undefined;
       })
       .catch((error) => {
         console.log("Failed to archive project from project store");
@@ -627,6 +635,7 @@ export class ProjectStore implements IProjectStore {
         runInAction(() => {
           set(this.projectMap, [projectId, "archived_at"], null);
         });
+        return undefined;
       })
       .catch((error) => {
         console.log("Failed to restore project from project store");

@@ -92,6 +92,7 @@ from .workspace.quick_link import QuickLinkViewSet
 from .workspace.member_update import MemberUpdateViewSet
 from .workspace.team_progress import (
     TeamProgressEndpoint,
+    TeamEvaluationEndpoint,
     MyProjectProgressEndpoint,
     SlackReportSettingEndpoint,
     SlackReportSendEndpoint,

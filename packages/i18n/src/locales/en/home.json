@@ -83,7 +83,9 @@
       "explore_business_features": "Explore Business features"
     },
     "my_active_projects": {
-      "title": "My active projects",
+      "title": "Projects I'm in charge of",
+      "role_lead": "Lead",
+      "role_assignee": "Assignee",
       "count": "{count, plural, one {# project} other {# projects}}",
       "started": "{count} in progress",
       "open": "{count} assigned",

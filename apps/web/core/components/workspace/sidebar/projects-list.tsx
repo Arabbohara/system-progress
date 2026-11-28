@@ -5,6 +5,7 @@
  */
 
 import { useState, useRef, useEffect, useMemo } from "react";
+import Link from "next/link";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
@@ -18,7 +19,7 @@ import { PlusIcon, ChevronRightIcon } from "@plane/propel/icons";
 import { IconButton } from "@plane/propel/icon-button";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import { Tooltip } from "@plane/propel/tooltip";
-import { Loader } from "@plane/ui";
+import { CustomSelect, Loader } from "@plane/ui";
 import { copyUrlToClipboard, cn, hexToRgb, orderJoinedProjects } from "@plane/utils";
 // components
 import { CreateProjectModal } from "@/components/project/create-project-modal";
@@ -35,11 +36,24 @@ import type { TProject } from "@plane/types";
 // local imports
 import { SidebarProjectsListItem } from "./projects-list-item";
 
+const ALL_DEPARTMENTS = "__all__";
+const DEPARTMENT_FILTER_STORAGE_KEY = "sidebar_project_department_filter";
+
+const readStoredDepartment = () => {
+  try {
+    return localStorage.getItem(DEPARTMENT_FILTER_STORAGE_KEY) ?? ALL_DEPARTMENTS;
+  } catch {
+    return ALL_DEPARTMENTS;
+  }
+};
+
 export const SidebarProjectsList = observer(function SidebarProjectsList() {
   // states
   const [isAllProjectsListOpen, setIsAllProjectsListOpen] = useState(true);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [collapsedDepartments, setCollapsedDepartments] = useState<Set<string>>(new Set());
+  // Department picked from the pulldown; narrows the sidebar list only
+  const [selectedDepartment, setSelectedDepartment] = useState<string>(readStoredDepartment);
   const [isScrolled, setIsScrolled] = useState(false); // scroll animation state
   // refs
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -91,6 +105,27 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
 
   // Only worth grouping when projects actually span more than one department
   const shouldGroupByDepartment = departmentGroups.length > 1;
+  // A stored department that no longer has projects falls back to all
+  const activeDepartment =
+    shouldGroupByDepartment && departmentGroups.some((group) => group.department === selectedDepartment)
+      ? selectedDepartment
+      : ALL_DEPARTMENTS;
+  const visibleDepartmentGroups =
+    activeDepartment === ALL_DEPARTMENTS
+      ? departmentGroups
+      : departmentGroups.filter((group) => group.department === activeDepartment);
+
+  const departmentName = (department: string) =>
+    department ? (getDepartmentById(department)?.name ?? department) : t("no_department");
+
+  const changeDepartment = (department: string) => {
+    setSelectedDepartment(department);
+    try {
+      localStorage.setItem(DEPARTMENT_FILTER_STORAGE_KEY, department);
+    } catch {
+      // Storage unavailable: the choice just isn't remembered
+    }
+  };
 
   useEffect(() => {
     if (workspaceSlug) fetchDepartments(workspaceSlug.toString());
@@ -275,8 +310,45 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
               {isAllProjectsListOpen && (
                 <Disclosure.Panel as="div" className="flex flex-col gap-0.5" static>
                   <>
+                    {shouldGroupByDepartment && (
+                      <div className="px-1 pb-1">
+                        <CustomSelect
+                          value={activeDepartment}
+                          onChange={changeDepartment}
+                          label={
+                            <span className="truncate text-12 text-secondary">
+                              {activeDepartment === ALL_DEPARTMENTS
+                                ? t("project_departments.all_departments")
+                                : departmentName(activeDepartment)}
+                            </span>
+                          }
+                          className="w-full"
+                          buttonClassName="w-full justify-between"
+                          maxHeight="lg"
+                          input
+                        >
+                          <CustomSelect.Option value={ALL_DEPARTMENTS}>
+                            {t("project_departments.all_departments")}
+                          </CustomSelect.Option>
+                          {departmentGroups.map(({ department, projectIds }) => (
+                            <CustomSelect.Option key={department || "__no_department__"} value={department}>
+                              <span className="flex w-full items-center gap-1.5">
+                                {department && getDepartmentById(department)?.color && (
+                                  <span
+                                    className="size-1.5 flex-shrink-0 rounded-full"
+                                    style={{ backgroundColor: getDepartmentById(department)?.color ?? undefined }}
+                                  />
+                                )}
+                                <span className="truncate">{departmentName(department)}</span>
+                                <span className="ml-auto text-11 text-placeholder">{projectIds.length}</span>
+                              </span>
+                            </CustomSelect.Option>
+                          ))}
+                        </CustomSelect>
+                      </div>
+                    )}
                     {shouldGroupByDepartment
-                      ? departmentGroups.map(({ department, projectIds }) => {
+                      ? visibleDepartmentGroups.map(({ department, projectIds }) => {
                           const isCollapsed = collapsedDepartments.has(department);
                           const departmentColor = department ? getDepartmentById(department)?.color : undefined;
                           const departmentRgb = departmentColor ? hexToRgb(departmentColor) : undefined;
@@ -292,29 +364,36 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
                                   : undefined
                               }
                             >
-                              <button
-                                type="button"
-                                onClick={() => toggleDepartment(department)}
-                                className="flex w-full items-center gap-1 rounded-sm px-2 py-1 text-left text-tertiary hover:bg-layer-transparent-hover"
-                              >
-                                <ChevronRightIcon
-                                  className={cn("h-3 w-3 flex-shrink-0 transition-transform", {
-                                    "rotate-90": !isCollapsed,
-                                  })}
-                                />
-                                {departmentColor && (
-                                  <span
-                                    className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
-                                    style={{ backgroundColor: departmentColor }}
+                              <div className="flex w-full items-center rounded-sm text-tertiary hover:bg-layer-transparent-hover">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleDepartment(department)}
+                                  className="flex-shrink-0 py-1 pr-1 pl-2"
+                                  aria-label={departmentName(department)}
+                                  aria-expanded={!isCollapsed}
+                                >
+                                  <ChevronRightIcon
+                                    className={cn("h-3.5 w-3.5 transition-transform", {
+                                      "rotate-90": !isCollapsed,
+                                    })}
                                   />
-                                )}
-                                <span className="truncate text-12 font-medium">
-                                  {department
-                                    ? (getDepartmentById(department)?.name ?? department)
-                                    : t("no_department")}
-                                </span>
-                                <span className="ml-auto text-11 text-placeholder">{projectIds.length}</span>
-                              </button>
+                                </button>
+                                {/* The name opens this department's project list in the main area */}
+                                <Link
+                                  href={`/${workspaceSlug}/projects/?department=${department || "none"}`}
+                                  title={t("project_departments.open_department")}
+                                  className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pr-2 text-secondary hover:text-primary"
+                                >
+                                  {departmentColor && (
+                                    <span
+                                      className="size-2.5 flex-shrink-0 rounded-full"
+                                      style={{ backgroundColor: departmentColor }}
+                                    />
+                                  )}
+                                  <span className="truncate text-14 font-semibold">{departmentName(department)}</span>
+                                  <span className="ml-auto text-12 text-placeholder">{projectIds.length}</span>
+                                </Link>
+                              </div>
                               {!isCollapsed && (
                                 <div className="flex flex-col gap-0.5 pl-2">
                                   {projectIds.map((projectId) => (

@@ -45,6 +45,54 @@ export type TTeamProgress = {
   members: TTeamProgressMember[];
 };
 
+/** A work item the member completed in the period; `on_time` is null without a due date */
+export type TTeamEvaluationItem = {
+  id: string;
+  name: string;
+  sequence_id: number;
+  priority: "urgent" | "high" | "medium" | "low" | "none";
+  completed_at: string;
+  target_date: string | null;
+  on_time: boolean | null;
+  project_id: string;
+  project_identifier: string;
+  project_name: string;
+};
+
+export type TTeamEvaluationProject = {
+  id: string;
+  name: string;
+  identifier: string;
+  logo_props: TLogoProps;
+  progress: number;
+  department_id: string | null;
+  priority: "urgent" | "high" | "medium" | "low" | "none";
+  status: "in_progress" | "on_hold" | "completed";
+  role: "lead" | "assignee";
+};
+
+export type TTeamEvaluationMember = Omit<TTeamProgressMember, "totals" | "projects"> & {
+  completed: number;
+  completed_on_time: number;
+  completed_late: number;
+  completed_no_due_date: number;
+  completed_high_priority: number;
+  completed_projects: number;
+  created: number;
+  open: number;
+  started: number;
+  overdue: number;
+  projects: TTeamEvaluationProject[];
+  items: TTeamEvaluationItem[];
+  items_truncated: boolean;
+};
+
+export type TTeamEvaluation = {
+  start_date: string;
+  end_date: string;
+  members: TTeamEvaluationMember[];
+};
+
 export type TMyProjectProgress = {
   project_id: string;
   backlog: number;

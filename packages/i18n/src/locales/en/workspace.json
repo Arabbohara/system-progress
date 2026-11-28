@@ -400,7 +400,32 @@
     },
     "view": {
       "members": "By member",
-      "projects": "By project"
+      "projects": "By project",
+      "evaluation": "Evaluation"
+    },
+    "evaluation": {
+      "description": "Everyone's results for the period side by side. Click a row to see the work items they completed.",
+      "member": "Member",
+      "completed": "Completed",
+      "on_time_rate": "On time",
+      "high_priority": "Urgent / high",
+      "created": "Created",
+      "open": "Open now",
+      "overdue": "Overdue",
+      "projects": "Projects",
+      "projects_summary": "{lead} lead · {assignee} assignee",
+      "completed_projects": "{count} completed",
+      "on_time_detail": "{on_time} on time · {late} late · {no_due} no due date",
+      "no_due": "—",
+      "sort_by": "Sort by",
+      "completed_items": "Completed work items",
+      "no_items": "No work items completed in this period.",
+      "items_truncated": "Showing the latest 100.",
+      "late": "Late",
+      "on_time": "On time",
+      "role_lead": "Lead",
+      "role_assignee": "Assignee",
+      "hide_inactive": "Hide members with no activity"
     },
     "filters": {
       "all_departments": "All departments",

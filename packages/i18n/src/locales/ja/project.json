@@ -1,4 +1,19 @@
 {
+  "project_status": {
+    "label": "ステータス",
+    "completed": "完成",
+    "in_progress": "未完成",
+    "on_hold": "保留",
+    "all": "すべて"
+  },
+  "project_fields": {
+    "priority": "優先度",
+    "priority_description": "このプロジェクトの緊急度です。",
+    "status_description": "完成・保留のプロジェクトは、プロジェクト一覧でそれぞれのタブに表示されます。進捗100%のプロジェクトは完成として扱われます。",
+    "assignees": "担当者",
+    "assignees_description": "リーダー以外にこのプロジェクトを担当するスタッフです。選んだスタッフは自動でプロジェクトにアクセスできるようになります。",
+    "updated_toast": "プロジェクトを更新しました。"
+  },
   "project_departments": {
     "title": "部門別プロジェクト数",
     "total_projects": "{count, plural, one {#件のプロジェクト} other {#件のプロジェクト}}",
@@ -8,6 +23,10 @@
     "no_lead": "担当者なし",
     "no_dates": "日付なし",
     "timeline_hint": "棒は、プロジェクト内の作業項目の最も早い開始日から最も遅い期限までを表します。",
+    "showing_department": "部門：{name}",
+    "clear_department": "すべての部門を表示",
+    "all_departments": "すべての部門",
+    "open_department": "この部門のプロジェクト一覧を表示",
     "today": "今日"
   },
   "project_view": {

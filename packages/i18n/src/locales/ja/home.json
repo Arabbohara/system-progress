@@ -83,7 +83,9 @@
       "explore_business_features": "Business機能を探索"
     },
     "my_active_projects": {
-      "title": "進行中のマイプロジェクト",
+      "title": "担当中の未完成プロジェクト",
+      "role_lead": "リーダー",
+      "role_assignee": "担当者",
       "count": "{count, plural, one {#件のプロジェクト} other {#件のプロジェクト}}",
       "started": "進行中 {count}",
       "open": "担当 {count}",

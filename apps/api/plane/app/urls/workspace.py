@@ -34,6 +34,7 @@ from plane.app.views import (
     QuickLinkViewSet,
     MemberUpdateViewSet,
     TeamProgressEndpoint,
+    TeamEvaluationEndpoint,
     MyProjectProgressEndpoint,
     SlackReportSettingEndpoint,
     SlackReportSendEndpoint,
@@ -246,6 +247,11 @@ urlpatterns = [
         "workspaces/<str:slug>/team-progress/",
         TeamProgressEndpoint.as_view(),
         name="workspace-team-progress",
+    ),
+    path(
+        "workspaces/<str:slug>/team-progress/evaluation/",
+        TeamEvaluationEndpoint.as_view(),
+        name="workspace-team-evaluation",
     ),
     path(
         "workspaces/<str:slug>/my-project-progress/",

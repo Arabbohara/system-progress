@@ -21,6 +21,7 @@ from plane.bgtasks.slack_report_task import (
 from plane.db.models import Workspace, WorkspaceSlackReport
 from plane.license.utils.encryption import decrypt_data, encrypt_data
 from plane.utils.team_progress import (
+    build_member_evaluation,
     build_member_project_progress,
     build_team_progress,
     resolve_period,
@@ -39,6 +40,21 @@ class TeamProgressEndpoint(BaseAPIView):
         except ValueError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(build_team_progress(workspace, start, end), status=status.HTTP_200_OK)
+
+
+class TeamEvaluationEndpoint(BaseAPIView):
+    """Per-member results for the period, for the CEO's evaluation; admins only like the team progress page."""
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def get(self, request, slug):
+        workspace = Workspace.objects.get(slug=slug)
+        try:
+            start, end = resolve_period(
+                workspace, request.query_params.get("start_date"), request.query_params.get("end_date")
+            )
+        except ValueError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(build_member_evaluation(workspace, start, end), status=status.HTTP_200_OK)
 
 
 class MyProjectProgressEndpoint(BaseAPIView):

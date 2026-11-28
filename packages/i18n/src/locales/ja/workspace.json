@@ -400,7 +400,32 @@
     },
     "view": {
       "members": "メンバー別",
-      "projects": "プロジェクト別"
+      "projects": "プロジェクト別",
+      "evaluation": "評価"
+    },
+    "evaluation": {
+      "description": "期間内の成果をメンバーごとに一覧で比較できます。行をクリックすると、完了した作業項目を確認できます。",
+      "member": "メンバー",
+      "completed": "完了",
+      "on_time_rate": "期限内率",
+      "high_priority": "緊急・高",
+      "created": "起票",
+      "open": "対応中",
+      "overdue": "期限切れ",
+      "projects": "担当プロジェクト",
+      "projects_summary": "リーダー {lead}・担当 {assignee}",
+      "completed_projects": "完成 {count}",
+      "on_time_detail": "期限内 {on_time}・遅れ {late}・期限なし {no_due}",
+      "no_due": "—",
+      "sort_by": "並び替え",
+      "completed_items": "完了した作業項目",
+      "no_items": "この期間に完了した作業項目はありません。",
+      "items_truncated": "最新の100件を表示しています。",
+      "late": "遅れ",
+      "on_time": "期限内",
+      "role_lead": "リーダー",
+      "role_assignee": "担当者",
+      "hide_inactive": "活動のないメンバーを隠す"
     },
     "filters": {
       "all_departments": "すべての部署",

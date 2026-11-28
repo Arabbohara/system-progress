@@ -1,4 +1,19 @@
 {
+  "project_status": {
+    "label": "Status",
+    "completed": "Completed",
+    "in_progress": "In progress",
+    "on_hold": "On hold",
+    "all": "All"
+  },
+  "project_fields": {
+    "priority": "Priority",
+    "priority_description": "How urgent this project is.",
+    "status_description": "Completed and on-hold projects get their own tabs on the projects page. A project at 100% progress counts as completed.",
+    "assignees": "Assignees",
+    "assignees_description": "Staff in charge of this project besides the lead. They get access to the project automatically.",
+    "updated_toast": "Project updated."
+  },
   "project_departments": {
     "title": "Projects by department",
     "total_projects": "{count, plural, one {# project} other {# projects}}",
@@ -8,6 +23,10 @@
     "no_lead": "No lead",
     "no_dates": "No dates",
     "timeline_hint": "Each bar runs from the earliest start date to the latest due date of the project's work items.",
+    "showing_department": "Department: {name}",
+    "clear_department": "Show all departments",
+    "all_departments": "All departments",
+    "open_department": "Show this department's projects",
     "today": "Today"
   },
   "project_view": {

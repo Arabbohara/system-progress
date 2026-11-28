@@ -8,7 +8,10 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Exists, F, Max, Min, OuterRef, Prefetch, Q, Subquery, Count
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.fields import ArrayField
+from django.db.models import Exists, F, Max, Min, OuterRef, Prefetch, Q, Subquery, Count, UUIDField, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 # Third Party imports
@@ -44,6 +47,7 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.department_access import sync_project_department_access
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.project_assignees import ensure_assignee_memberships
 from plane.utils.project_identifier import resolve_department_identifier
 
 
@@ -64,6 +68,7 @@ class ProjectViewSet(BaseViewSet):
             .get_queryset()
             .filter(workspace__slug=self.kwargs.get("slug"))
             .select_related("workspace", "workspace__owner", "default_assignee", "project_lead")
+            .prefetch_related("assignees")
             .annotate(
                 is_favorite=Exists(
                     UserFavorite.objects.filter(
@@ -174,6 +179,17 @@ class ProjectViewSet(BaseViewSet):
             )
             .annotate(inbox_view=F("intake_view"))
             .annotate(sort_order=Subquery(sort_order))
+            .annotate(
+                assignee_ids=Coalesce(
+                    Subquery(
+                        Project.assignees.through.objects.filter(project_id=OuterRef("pk"))
+                        .values("project_id")
+                        .annotate(ids=ArrayAgg("user_id"))
+                        .values("ids")[:1]
+                    ),
+                    Value([], output_field=ArrayField(UUIDField())),
+                )
+            )
             # Span of the project's work items, drawn as the bar on the by-lead timeline
             .annotate(
                 timeline_start=Subquery(
@@ -197,6 +213,7 @@ class ProjectViewSet(BaseViewSet):
             "sort_order",
             "timeline_start",
             "timeline_end",
+            "assignee_ids",
             "logo_props",
             "member_role",
             "intake_count",
@@ -204,6 +221,8 @@ class ProjectViewSet(BaseViewSet):
             "workspace",
             "department",
             "progress",
+            "priority",
+            "status",
             "cycle_view",
             "issue_views_view",
             "module_view",
@@ -306,6 +325,7 @@ class ProjectViewSet(BaseViewSet):
 
             # Give members of the project's department access
             sync_project_department_access(serializer.instance)
+            ensure_assignee_memberships(serializer.instance)
 
             State.objects.bulk_create(
                 [
@@ -387,6 +407,7 @@ class ProjectViewSet(BaseViewSet):
         if serializer.is_valid():
             serializer.save()
             sync_project_department_access(serializer.instance, previous_department_id, previous_network)
+            ensure_assignee_memberships(serializer.instance)
             if intake_view:
                 intake = Intake.objects.filter(project=project, is_default=True).first()
                 if not intake:

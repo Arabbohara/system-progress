@@ -14,6 +14,8 @@ from django.db.models import Max
 from plane.app.serializers.workspace import WorkspaceLiteSerializer
 from plane.app.serializers.user import UserLiteSerializer, UserAdminLiteSerializer
 from plane.db.models import (
+    User,
+    WorkspaceMember,
     Project,
     ProjectMember,
     ProjectMemberInvite,
@@ -27,14 +29,32 @@ from plane.utils.content_validator import (
 )
 
 
+def _assignee_ids_field(**kwargs):
+    """The project's assignees (staff in charge) as a list of user ids"""
+    return serializers.PrimaryKeyRelatedField(source="assignees", many=True, **kwargs)
+
+
 class ProjectSerializer(BaseSerializer):
     workspace_detail = WorkspaceLiteSerializer(source="workspace", read_only=True)
     inbox_view = serializers.BooleanField(read_only=True, source="intake_view")
+    assignee_ids = _assignee_ids_field(queryset=User.objects.all(), required=False)
 
     class Meta:
         model = Project
-        fields = "__all__"
+        exclude = ["assignees"]
         read_only_fields = ["workspace", "deleted_at"]
+
+    def validate_assignee_ids(self, assignees):
+        member_ids = set(
+            WorkspaceMember.objects.filter(
+                workspace_id=self.context["workspace_id"],
+                member_id__in=[user.id for user in assignees],
+                is_active=True,
+            ).values_list("member_id", flat=True)
+        )
+        if any(user.id not in member_ids for user in assignees):
+            raise serializers.ValidationError(detail="ASSIGNEE_NOT_A_WORKSPACE_MEMBER")
+        return assignees
 
     def validate_name(self, name):
         project_id = self.instance.id if self.instance else None
@@ -89,8 +109,10 @@ class ProjectSerializer(BaseSerializer):
 
     def create(self, validated_data):
         workspace_id = self.context["workspace_id"]
+        assignees = validated_data.pop("assignees", [])
 
         project = Project.objects.create(**validated_data, workspace_id=workspace_id)
+        project.assignees.set(assignees)
 
         ProjectIdentifier.objects.create(name=project.identifier, project=project, workspace_id=workspace_id)
 
@@ -121,6 +143,7 @@ class ProjectListSerializer(DynamicBaseSerializer):
     cover_image_url = serializers.CharField(read_only=True)
     inbox_view = serializers.BooleanField(read_only=True, source="intake_view")
     next_work_item_sequence = serializers.SerializerMethodField()
+    assignee_ids = _assignee_ids_field(read_only=True)
 
     def get_members(self, obj):
         project_members = getattr(obj, "members_list", None)
@@ -136,7 +159,7 @@ class ProjectListSerializer(DynamicBaseSerializer):
 
     class Meta:
         model = Project
-        fields = "__all__"
+        exclude = ["assignees"]
 
 
 class ProjectDetailSerializer(BaseSerializer):
@@ -147,10 +170,11 @@ class ProjectDetailSerializer(BaseSerializer):
     sort_order = serializers.FloatField(read_only=True)
     member_role = serializers.IntegerField(read_only=True)
     anchor = serializers.CharField(read_only=True)
+    assignee_ids = _assignee_ids_field(read_only=True)
 
     class Meta:
         model = Project
-        fields = "__all__"
+        exclude = ["assignees"]
 
 
 class ProjectMemberSerializer(BaseSerializer):

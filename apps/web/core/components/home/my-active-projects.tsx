@@ -14,8 +14,11 @@ import { ChevronRight } from "lucide-react";
 import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/propel/emoji-icon-picker";
 import type { TMyProjectProgress } from "@plane/types";
+import { cn } from "@plane/utils";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useUser } from "@/hooks/store/user";
+import { getEffectiveProjectStatus, getProjectLeadId, projectPriorityRank } from "@/store/project/project-status";
 // services
 import { TeamProgressService } from "@/services/workspace/team-progress.service";
 
@@ -25,11 +28,19 @@ const COLLAPSED_COUNT = 6;
 const openCount = (progress: TMyProjectProgress | undefined) =>
   progress ? progress.backlog + progress.unstarted + progress.started : 0;
 
+const PRIORITY_BADGE: Record<string, string> = {
+  urgent: "bg-danger-subtle text-danger-primary",
+  high: "bg-warning-subtle text-warning-primary",
+  medium: "bg-accent-subtle text-accent-primary",
+  low: "bg-layer-1 text-secondary",
+};
+
 export const HomeMyActiveProjects = observer(function HomeMyActiveProjects() {
   const { workspaceSlug } = useParams();
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
-  const { joinedProjectIds, getProjectById } = useProject();
+  const { workspaceProjectIds, getProjectById } = useProject();
+  const { data: currentUser } = useUser();
 
   const { data: myProgress } = useSWR(
     workspaceSlug ? `HOME_MY_PROJECT_PROGRESS_${workspaceSlug}` : null,
@@ -37,26 +48,37 @@ export const HomeMyActiveProjects = observer(function HomeMyActiveProjects() {
     { revalidateOnFocus: false }
   );
 
-  // A project is in progress for me if it isn't finished yet or I still have open work in it
+  // Projects I lead or am an assignee of that aren't completed yet; on-hold ones go last
   const activeProjects = useMemo(() => {
+    const userId = currentUser?.id;
+    if (!userId) return [];
     const progressByProject = new Map((myProgress ?? []).map((row) => [row.project_id, row]));
     return (
-      (joinedProjectIds ?? [])
+      (workspaceProjectIds ?? [])
         .map((projectId) => ({ project: getProjectById(projectId), progress: progressByProject.get(projectId) }))
         .filter(
           (row): row is { project: NonNullable<typeof row.project>; progress: TMyProjectProgress | undefined } =>
-            !!row.project && ((row.project.progress ?? 0) < 100 || openCount(row.progress) > 0)
+            !!row.project &&
+            (getProjectLeadId(row.project) === userId || (row.project.assignee_ids ?? []).includes(userId)) &&
+            getEffectiveProjectStatus(row.project) !== "completed"
         )
+        .map(({ project, progress }) => ({
+          project,
+          progress,
+          isLead: getProjectLeadId(project) === userId,
+          isOnHold: getEffectiveProjectStatus(project) === "on_hold",
+        }))
         .slice()
         // oxlint-disable-next-line unicorn/no-array-sort
         .sort(
           (a, b) =>
-            (b.progress?.started ?? 0) - (a.progress?.started ?? 0) ||
+            Number(a.isOnHold) - Number(b.isOnHold) ||
+            projectPriorityRank(a.project) - projectPriorityRank(b.project) ||
             openCount(b.progress) - openCount(a.progress) ||
             (b.project.progress ?? 0) - (a.project.progress ?? 0)
         )
     );
-  }, [joinedProjectIds, getProjectById, myProgress]);
+  }, [currentUser?.id, workspaceProjectIds, getProjectById, myProgress]);
 
   if (!workspaceSlug || activeProjects.length === 0) return null;
 
@@ -71,13 +93,16 @@ export const HomeMyActiveProjects = observer(function HomeMyActiveProjects() {
         </span>
       </div>
       <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
-        {visibleProjects.map(({ project, progress }) => {
+        {visibleProjects.map(({ project, progress, isLead, isOnHold }) => {
           const percent = project.progress ?? 0;
           return (
             <Link
               key={project.id}
               href={`/${workspaceSlug.toString()}/projects/${project.id}/issues/`}
-              className="group flex flex-col gap-2 rounded-md border border-subtle bg-surface-1 p-3 transition-colors hover:border-strong hover:bg-surface-2"
+              className={cn(
+                "group flex flex-col gap-2 rounded-md border border-subtle bg-surface-1 p-3 transition-colors hover:border-strong hover:bg-surface-2",
+                { "opacity-70": isOnHold }
+              )}
             >
               <div className="flex items-center gap-2">
                 <span className="grid size-7 flex-shrink-0 place-items-center rounded-sm bg-layer-1">
@@ -96,6 +121,19 @@ export const HomeMyActiveProjects = observer(function HomeMyActiveProjects() {
                 <span className="w-9 text-right text-12 text-secondary">{percent}%</span>
               </div>
               <div className="flex flex-wrap gap-1.5 text-11">
+                <span className="rounded-sm bg-layer-1 px-1.5 py-0.5 text-secondary">
+                  {isLead ? t("home.my_active_projects.role_lead") : t("home.my_active_projects.role_assignee")}
+                </span>
+                {project.priority && PRIORITY_BADGE[project.priority] && (
+                  <span className={cn("rounded-sm px-1.5 py-0.5", PRIORITY_BADGE[project.priority])}>
+                    {t(project.priority)}
+                  </span>
+                )}
+                {isOnHold && (
+                  <span className="rounded-sm bg-layer-1 px-1.5 py-0.5 text-tertiary">
+                    {t("project_status.on_hold")}
+                  </span>
+                )}
                 {openCount(progress) === 0 ? (
                   <span className="text-tertiary">{t("home.my_active_projects.no_assigned")}</span>
                 ) : (

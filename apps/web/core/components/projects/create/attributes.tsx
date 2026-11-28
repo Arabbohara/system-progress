@@ -15,6 +15,7 @@ import { CustomSelect } from "@plane/ui";
 import { getTabIndex } from "@plane/utils";
 // components
 import { MemberDropdown } from "@/components/dropdowns/member/dropdown";
+import { PriorityDropdown } from "@/components/dropdowns/priority";
 import { DepartmentSelect } from "@/components/project/department-select";
 import { ProjectNetworkIcon } from "@/components/project/project-network-icon";
 // services
@@ -133,6 +134,36 @@ function ProjectAttributes(props: Props) {
             );
           else return <></>;
         }}
+      />
+      <Controller
+        name="assignee_ids"
+        control={control}
+        render={({ field: { value, onChange } }) => (
+          <div className="h-7 flex-shrink-0">
+            <MemberDropdown
+              value={value ?? []}
+              onChange={onChange}
+              placeholder={t("project_fields.assignees")}
+              multiple
+              buttonVariant={(value ?? []).length > 0 ? "transparent-without-text" : "border-with-text"}
+              buttonClassName={(value ?? []).length > 0 ? "hover:bg-transparent px-0" : ""}
+            />
+          </div>
+        )}
+      />
+      <Controller
+        name="priority"
+        control={control}
+        render={({ field: { value, onChange } }) => (
+          <div className="h-7 flex-shrink-0">
+            <PriorityDropdown
+              value={value ?? "none"}
+              onChange={onChange}
+              placeholder={t("project_fields.priority")}
+              buttonVariant="border-with-text"
+            />
+          </div>
+        )}
       />
     </div>
   );

@@ -18,9 +18,11 @@ import { getFileURL } from "@plane/utils";
 import { useDepartment } from "@/hooks/store/use-department";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+import { useProjectFilter } from "@/hooks/store/use-project-filter";
 import { useDepartmentProjectGroups } from "@/hooks/use-department-project-groups";
 // local imports
-import { getProjectLeadId, ProjectLeadTimeline } from "./lead-timeline";
+import { getProjectPeopleIds } from "@/store/project/project-status";
+import { ProjectLeadTimeline } from "./lead-timeline";
 
 type TSummaryView = "departments" | "lead_timeline";
 const VIEW_STORAGE_KEY = "project_department_summary_view";
@@ -37,6 +39,7 @@ export const ProjectDepartmentSummary = observer(function ProjectDepartmentSumma
   const { workspaceSlug } = useParams();
   const { t } = useTranslation();
   const { filteredProjectIds } = useProject();
+  const { departmentFilter } = useProjectFilter();
   const { fetchDepartments } = useDepartment();
   const { getUserDetails } = useMember();
   const [collapsedDepartments, setCollapsedDepartments] = useState<Set<string>>(new Set());
@@ -67,7 +70,8 @@ export const ProjectDepartmentSummary = observer(function ProjectDepartmentSumma
     });
   };
 
-  if (departmentGroups.length <= 1) return null;
+  // One department is still worth listing when it was picked from the sidebar
+  if (departmentGroups.length === 0 || (departmentGroups.length === 1 && departmentFilter === null)) return null;
 
   const totalProjects = filteredProjectIds?.length ?? 0;
 
@@ -121,7 +125,7 @@ export const ProjectDepartmentSummary = observer(function ProjectDepartmentSumma
                       ) : (
                         <ChevronDownIcon className="h-3.5 w-3.5 flex-shrink-0 text-tertiary" />
                       )}
-                      <span className="text-13 font-medium text-primary">{departmentName}</span>
+                      <span className="text-15 font-semibold text-primary">{departmentName}</span>
                     </span>
                     <span className="flex items-center gap-3">
                       <span className="flex items-center gap-1.5">
@@ -141,8 +145,11 @@ export const ProjectDepartmentSummary = observer(function ProjectDepartmentSumma
                   {!isCollapsed && (
                     <div className="pb-2">
                       {projects.map((project) => {
-                        const leadId = getProjectLeadId(project);
-                        const lead = leadId ? getUserDetails(leadId) : undefined;
+                        const people = getProjectPeopleIds(project).flatMap((userId) => {
+                          const user = getUserDetails(userId);
+                          return user ? [user] : [];
+                        });
+                        const [lead, ...others] = people;
                         return (
                           <div
                             key={project.id}
@@ -162,16 +169,39 @@ export const ProjectDepartmentSummary = observer(function ProjectDepartmentSumma
                               <span className="flex-1 truncate">{project.name}</span>
                             </Link>
                             {lead ? (
-                              <Link
-                                href={`/${workspaceSlug}/profile/${lead.id}`}
-                                className="flex w-36 flex-shrink-0 items-center gap-1.5 rounded-sm text-12 text-secondary hover:text-primary hover:underline"
-                                title={lead.display_name}
-                              >
-                                <Avatar name={lead.display_name} src={getFileURL(lead.avatar_url)} size="sm" />
-                                <span className="truncate">{lead.display_name}</span>
-                              </Link>
+                              <span className="flex w-48 flex-shrink-0 items-center gap-1">
+                                <Link
+                                  href={`/${workspaceSlug}/profile/${lead.id}`}
+                                  className="flex min-w-0 items-center gap-1.5 rounded-sm text-12 text-secondary hover:text-primary hover:underline"
+                                  title={lead.display_name}
+                                >
+                                  <Avatar name={lead.display_name} src={getFileURL(lead.avatar_url)} size="sm" />
+                                  <span className="truncate">{lead.display_name}</span>
+                                </Link>
+                                {others.slice(0, 3).map((user) => (
+                                  <Link
+                                    key={user.id}
+                                    href={`/${workspaceSlug}/profile/${user.id}`}
+                                    className="flex-shrink-0 rounded-full hover:opacity-80"
+                                    title={user.display_name}
+                                  >
+                                    <Avatar name={user.display_name} src={getFileURL(user.avatar_url)} size="sm" />
+                                  </Link>
+                                ))}
+                                {others.length > 3 && (
+                                  <span
+                                    className="flex-shrink-0 text-11 text-tertiary"
+                                    title={others
+                                      .slice(3)
+                                      .map((user) => user.display_name)
+                                      .join(", ")}
+                                  >
+                                    +{others.length - 3}
+                                  </span>
+                                )}
+                              </span>
                             ) : (
-                              <span className="w-36 flex-shrink-0 text-12 text-placeholder">—</span>
+                              <span className="w-48 flex-shrink-0 text-12 text-placeholder">—</span>
                             )}
                             <span className="h-1.5 w-16 flex-shrink-0 overflow-hidden rounded-full bg-surface-2">
                               <span

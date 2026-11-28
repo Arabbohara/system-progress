@@ -35,12 +35,13 @@ import { TeamProgressService } from "@/services/workspace/team-progress.service"
 // local imports
 import type { TPeriod } from "./period-filter";
 import { TeamProgressPeriodFilter, presetPeriod } from "./period-filter";
+import { TeamEvaluationTable } from "./evaluation";
 import { SlackReportModal } from "./slack-report-modal";
 import { TeamMemberTile, TeamProjectTile, memberName, openCount } from "./tiles";
 
 const teamProgressService = new TeamProgressService();
 
-type TView = "members" | "projects";
+type TView = "members" | "projects" | "evaluation";
 const ALL_DEPARTMENTS = "__all__";
 
 function SummaryCard({ icon, label, value, tone }: { icon: ReactNode; label: string; value: number; tone: string }) {
@@ -80,6 +81,17 @@ export const TeamProgressRoot = observer(function TeamProgressRoot(props: { work
     { revalidateOnFocus: false, keepPreviousData: true }
   );
 
+  // Only fetched once the evaluation view is opened
+  const {
+    data: evaluation,
+    isLoading: isEvaluationLoading,
+    error: evaluationError,
+  } = useSWR(
+    view === "evaluation" ? `TEAM_EVALUATION_${workspaceSlug}_${period.start_date}_${period.end_date}` : null,
+    () => teamProgressService.getTeamEvaluation(workspaceSlug, period),
+    { revalidateOnFocus: false, keepPreviousData: true }
+  );
+
   const normalizedQuery = query.trim().toLowerCase();
   const members = useMemo(
     () =>
@@ -95,6 +107,14 @@ export const TeamProgressRoot = observer(function TeamProgressRoot(props: { work
             memberName(a).localeCompare(memberName(b), "ja")
         ),
     [data, departmentId, normalizedQuery]
+  );
+
+  const evaluationMembers = useMemo(
+    () =>
+      (evaluation?.members ?? [])
+        .filter((member) => departmentId === ALL_DEPARTMENTS || member.department_ids.includes(departmentId))
+        .filter((member) => !normalizedQuery || memberName(member).toLowerCase().includes(normalizedQuery)),
+    [evaluation, departmentId, normalizedQuery]
   );
 
   const projects = useMemo(
@@ -201,7 +221,7 @@ export const TeamProgressRoot = observer(function TeamProgressRoot(props: { work
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <div className="flex items-center rounded-md border border-subtle p-0.5">
-          {(["members", "projects"] as TView[]).map((option) => (
+          {(["members", "projects", "evaluation"] as TView[]).map((option) => (
             <button
               key={option}
               type="button"
@@ -238,7 +258,21 @@ export const TeamProgressRoot = observer(function TeamProgressRoot(props: { work
       </div>
 
       {/* Tiles */}
-      {error ? (
+      {view === "evaluation" ? (
+        evaluationError ? (
+          <p className="text-13 text-danger-primary">
+            {(evaluationError as { error?: string } | undefined)?.error ?? t("something_went_wrong_please_try_again")}
+          </p>
+        ) : isEvaluationLoading && !evaluation ? (
+          <Loader className="flex flex-col gap-2">
+            {Array.from({ length: 6 }, (_, index) => (
+              <Loader.Item key={index} height="48px" />
+            ))}
+          </Loader>
+        ) : (
+          <TeamEvaluationTable workspaceSlug={workspaceSlug} members={evaluationMembers} />
+        )
+      ) : error ? (
         <p className="text-13 text-danger-primary">
           {(error as { error?: string } | undefined)?.error ?? t("something_went_wrong_please_try_again")}
         </p>

@@ -32,6 +32,11 @@ export interface TDepartmentMember {
 }
 
 /** A member's role in one department, as sent when inviting or setting department access */
+export type TProjectPriority = "urgent" | "high" | "medium" | "low" | "none";
+export type TProjectStatus = "in_progress" | "on_hold" | "completed";
+/** Tabs on the projects page */
+export type TProjectStatusTab = TProjectStatus | "all";
+
 export type TDepartmentAccess = {
   department_id: string;
   role: EUserProjectRoles;
@@ -65,6 +70,11 @@ export interface IPartialProject {
   /** Earliest work-item start date / latest due date (YYYY-MM-DD), from the project list */
   timeline_start?: string | null;
   timeline_end?: string | null;
+  priority?: TProjectPriority;
+  /** Set by hand; a project at 100% progress also counts as completed */
+  status?: TProjectStatus;
+  /** Staff in charge of the project besides the lead (separate from members, who have access) */
+  assignee_ids?: string[];
   // Timestamps
   created_at?: Date;
   updated_at?: Date;

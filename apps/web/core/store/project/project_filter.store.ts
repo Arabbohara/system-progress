@@ -8,7 +8,12 @@ import { set } from "lodash-es";
 import { action, computed, observable, makeObservable, runInAction, reaction } from "mobx";
 import { computedFn } from "mobx-utils";
 // types
-import type { TProjectDisplayFilters, TProjectFilters, TProjectAppliedDisplayFilterKeys } from "@plane/types";
+import type {
+  TProjectDisplayFilters,
+  TProjectFilters,
+  TProjectAppliedDisplayFilterKeys,
+  TProjectStatusTab,
+} from "@plane/types";
 // store
 import type { CoreRootStore } from "../root.store";
 
@@ -17,6 +22,10 @@ export interface IProjectFilterStore {
   displayFilters: Record<string, TProjectDisplayFilters>;
   filters: Record<string, TProjectFilters>;
   searchQuery: string;
+  /** Status tab on the projects page */
+  statusTab: TProjectStatusTab;
+  /** Department chosen from the sidebar ("" = projects without a department, null = all) */
+  departmentFilter: string | null;
   // computed
   currentWorkspaceDisplayFilters: TProjectDisplayFilters | undefined;
   currentWorkspaceAppliedDisplayFilters: TProjectAppliedDisplayFilterKeys[] | undefined;
@@ -28,6 +37,8 @@ export interface IProjectFilterStore {
   updateDisplayFilters: (workspaceSlug: string, displayFilters: TProjectDisplayFilters) => void;
   updateFilters: (workspaceSlug: string, filters: TProjectFilters) => void;
   updateSearchQuery: (query: string) => void;
+  updateStatusTab: (tab: TProjectStatusTab) => void;
+  updateDepartmentFilter: (departmentId: string | null) => void;
   clearAllFilters: (workspaceSlug: string) => void;
   clearAllAppliedDisplayFilters: (workspaceSlug: string) => void;
 }
@@ -37,6 +48,8 @@ export class ProjectFilterStore implements IProjectFilterStore {
   displayFilters: Record<string, TProjectDisplayFilters> = {};
   filters: Record<string, TProjectFilters> = {};
   searchQuery: string = "";
+  statusTab: TProjectStatusTab = "all";
+  departmentFilter: string | null = null;
   // root store
   rootStore: CoreRootStore;
 
@@ -46,6 +59,8 @@ export class ProjectFilterStore implements IProjectFilterStore {
       displayFilters: observable,
       filters: observable,
       searchQuery: observable.ref,
+      statusTab: observable.ref,
+      departmentFilter: observable.ref,
       // computed
       currentWorkspaceDisplayFilters: computed,
       currentWorkspaceAppliedDisplayFilters: computed,
@@ -54,6 +69,8 @@ export class ProjectFilterStore implements IProjectFilterStore {
       updateDisplayFilters: action,
       updateFilters: action,
       updateSearchQuery: action,
+      updateStatusTab: action,
+      updateDepartmentFilter: action,
       clearAllFilters: action,
       clearAllAppliedDisplayFilters: action,
     });
@@ -160,6 +177,10 @@ export class ProjectFilterStore implements IProjectFilterStore {
    * @param {string} query
    */
   updateSearchQuery = (query: string) => (this.searchQuery = query);
+
+  updateStatusTab = (tab: TProjectStatusTab) => (this.statusTab = tab);
+
+  updateDepartmentFilter = (departmentId: string | null) => (this.departmentFilter = departmentId);
 
   /**
    * @description clear all filters of a workspace

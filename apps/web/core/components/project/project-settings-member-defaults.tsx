@@ -13,15 +13,20 @@ import useSWR from "swr";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
-import type { IProject, IUserLite, IWorkspace } from "@plane/types";
-import { Loader, ToggleSwitch } from "@plane/ui";
+import type { IProject, IUserLite, IWorkspace, TProjectStatus } from "@plane/types";
+import { CustomSelect, Loader, ToggleSwitch } from "@plane/ui";
 // constants
 import { PROJECT_DETAILS } from "@plane/constants";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+// components
+import { MemberDropdown } from "@/components/dropdowns/member/dropdown";
+import { PriorityDropdown } from "@/components/dropdowns/priority";
 // local imports
 import { MemberSelect } from "./member-select";
+
+const PROJECT_STATUSES: TProjectStatus[] = ["in_progress", "on_hold", "completed"];
 
 const defaultValues: Partial<IProject> = {
   project_lead: null,
@@ -113,10 +118,22 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
           type: TOAST_TYPE.SUCCESS,
           message: t("project_settings.general.toast.success"),
         });
+        return undefined;
       })
       .catch((err) => {
         console.error(err);
       });
+  };
+
+  const updateField = async (data: Partial<IProject>) => {
+    if (!workspaceSlug || !projectId) return;
+    try {
+      await updateProject(workspaceSlug, projectId, data);
+      setToast({ title: `${t("success")}!`, type: TOAST_TYPE.SUCCESS, message: t("project_fields.updated_toast") });
+    } catch (error) {
+      console.error(error);
+      setToast({ title: t("toast.error"), type: TOAST_TYPE.ERROR, message: t("something_went_wrong") });
+    }
   };
 
   const toggleGuestViewAllIssues = async (value: boolean) => {
@@ -131,6 +148,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
           type: TOAST_TYPE.SUCCESS,
           message: t("project_settings.general.toast.success"),
         });
+        return undefined;
       })
       .catch((err) => {
         console.error(err);
@@ -160,6 +178,55 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
           </Loader>
         )}
       </DefaultSettingItem>
+      {currentProjectDetails && (
+        <>
+          <DefaultSettingItem
+            title={t("project_fields.assignees")}
+            description={t("project_fields.assignees_description")}
+          >
+            <MemberDropdown
+              value={currentProjectDetails.assignee_ids ?? []}
+              onChange={(assigneeIds) => void updateField({ assignee_ids: assigneeIds })}
+              placeholder={t("project_fields.assignees")}
+              multiple
+              buttonVariant="border-with-text"
+              buttonContainerClassName="w-full"
+              buttonClassName="w-full justify-start"
+              disabled={!isAdmin}
+            />
+          </DefaultSettingItem>
+          <DefaultSettingItem
+            title={t("project_fields.priority")}
+            description={t("project_fields.priority_description")}
+          >
+            <PriorityDropdown
+              value={currentProjectDetails.priority ?? "none"}
+              onChange={(priority) => void updateField({ priority })}
+              buttonVariant="border-with-text"
+              buttonContainerClassName="w-full"
+              buttonClassName="w-full justify-start"
+              disabled={!isAdmin}
+            />
+          </DefaultSettingItem>
+          <DefaultSettingItem title={t("project_status.label")} description={t("project_fields.status_description")}>
+            <CustomSelect
+              value={currentProjectDetails.status ?? "in_progress"}
+              onChange={(status: TProjectStatus) => void updateField({ status })}
+              label={t(`project_status.${currentProjectDetails.status ?? "in_progress"}`)}
+              buttonClassName="w-full"
+              className="w-full"
+              input
+              disabled={!isAdmin}
+            >
+              {PROJECT_STATUSES.map((status) => (
+                <CustomSelect.Option key={status} value={status}>
+                  {t(`project_status.${status}`)}
+                </CustomSelect.Option>
+              ))}
+            </CustomSelect>
+          </DefaultSettingItem>
+        </>
+      )}
       <DefaultSettingItem title="Default Assignee" description="Select the default assignee for the project.">
         {currentProjectDetails ? (
           <Controller

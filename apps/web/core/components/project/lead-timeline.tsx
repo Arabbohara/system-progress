@@ -11,12 +11,13 @@ import { useParams } from "next/navigation";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/propel/emoji-icon-picker";
-import type { IUserLite, TProject } from "@plane/types";
+import type { TProject } from "@plane/types";
 import { Avatar } from "@plane/ui";
 import { getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+import { getProjectPeopleIds } from "@/store/project/project-status";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,11 +33,6 @@ const formatDay = (ms: number) => {
   const date = new Date(ms);
   return `${date.getUTCFullYear()}/${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
 };
-
-export const getProjectLeadId = (project: TProject): string | undefined =>
-  typeof project.project_lead === "string"
-    ? project.project_lead
-    : ((project.project_lead as IUserLite | null | undefined)?.id ?? undefined);
 
 /** A project's bar; a project with only one of the dates is drawn as a single day */
 const getProjectSpan = (project: TProject) => {
@@ -61,10 +57,13 @@ export const ProjectLeadTimeline = observer(function ProjectLeadTimeline() {
     (filteredProjectIds ?? []).forEach((projectId) => {
       const project = getProjectById(projectId);
       if (!project) return;
-      const leadId = getProjectLeadId(project) ?? "";
-      const existing = byLead.get(leadId);
-      if (existing) existing.push(project);
-      else byLead.set(leadId, [project]);
+      // A project shows up under its lead and under each of its assignees
+      const people = getProjectPeopleIds(project);
+      (people.length > 0 ? people : [""]).forEach((leadId) => {
+        const existing = byLead.get(leadId);
+        if (existing) existing.push(project);
+        else byLead.set(leadId, [project]);
+      });
     });
     const result: TLeadGroup[] = Array.from(byLead.entries()).map(([leadId, projects]) => ({
       leadId,
