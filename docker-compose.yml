@@ -167,6 +167,14 @@ services:
     environment:
       FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
       BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+      # ACME contact (expiry notices); also required for the ZeroSSL fallback issuer
+      CERT_EMAIL: ${CERT_EMAIL:-email annies.swift12@gmail.com}
+    # Caddy keeps its TLS certificates and ACME account here. Without these volumes every
+    # deploy recreated the container and requested a new certificate, which hits the CA's
+    # duplicate-certificate limit (5 per week at Let's Encrypt) and leaves HTTPS down.
+    volumes:
+      - proxy_data:/data
+      - proxy_config:/config
     depends_on:
       - web
       - api
@@ -177,3 +185,5 @@ volumes:
   pgdata:
   redisdata:
   uploads:
+  proxy_data:
+  proxy_config:

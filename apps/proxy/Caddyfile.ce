@@ -1,6 +1,9 @@
 {
 	{$CERT_EMAIL}
-	acme_ca {$CERT_ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+	# Let's Encrypt first, ZeroSSL as the fallback when LE refuses (e.g. its duplicate-
+	# certificate limit). ZeroSSL needs the email above; Caddy registers it automatically.
+	cert_issuer acme {$CERT_ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+	cert_issuer acme https://acme.zerossl.com/v2/DV90
 	{$CERT_ACME_DNS}
 	servers {
 		max_header_size 25MB
