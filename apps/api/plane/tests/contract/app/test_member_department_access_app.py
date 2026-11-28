@@ -28,7 +28,8 @@ ADMIN, MEMBER, GUEST = 20, 15, 5
 
 def _make_user(email: str) -> User:
     local_part = email.split("@")[0]
-    user = User.objects.create(email=email, username=local_part, first_name=local_part)
+    # Verified: invites addressed to an email are only claimable by its verified owner
+    user = User.objects.create(email=email, username=local_part, first_name=local_part, is_email_verified=True)
     user.set_password("test-password")
     user.save()
     return user
@@ -52,8 +53,6 @@ def _project_role(project, user):
 @pytest.fixture(autouse=True)
 def no_background_tasks(mocker):
     mocker.patch("plane.app.views.workspace.invite.workspace_invitation.delay")
-    mocker.patch("plane.app.views.workspace.invite.track_event.delay")
-    mocker.patch("plane.authentication.utils.workspace_project_join.track_event.delay")
 
 
 @pytest.fixture

@@ -26,7 +26,8 @@
           "success_title": "ワークスペースが削除されました。",
           "success_message": "まもなくプロフィールページに移動します。",
           "error_title": "操作に失敗しました。",
-          "error_message": "もう一度お試しください。"
+          "error_message": "もう一度お試しください。",
+          "confirm_description": "ワークスペース {workspaceName} を削除しようとしています。このワークスペースのすべての作業データにアクセスできなくなり、復元することはできません。"
         },
         "errors": {
           "name": {
@@ -63,55 +64,10 @@
             "required": "招待するにはメールアドレスが必要です。",
             "invalid": "メールアドレスが無効です"
           }
-        }
-      },
-      "departments": {
-        "title": "部署",
-        "description": "部署のメンバーは、その部署のすべてのプロジェクトにアクセスできます。",
-        "empty_state": "部署はまだありません。",
-        "projects_count": "{count, plural, one {#件のプロジェクト} other {#件のプロジェクト}}",
-        "members_count": "{count, plural, one {#人のメンバー} other {#人のメンバー}}",
-        "join": "参加",
-        "leave": "退出",
-        "add_members": "メンバーを追加",
-        "no_members": "メンバーはまだいません",
-        "remove_member": "部署から削除",
-        "joined_toast": "{name}に参加しました",
-        "left_toast": "{name}から退出しました",
-        "members_added_toast": "メンバーを追加しました",
-        "member_removed_toast": "メンバーを削除しました",
-        "add_department": "部署を追加",
-        "name_placeholder": "部署名",
-        "prefix_placeholder": "接頭辞（例: SLS）",
-        "color": "色",
-        "created_toast": "部署を作成しました",
-        "updated_toast": "部署を更新しました",
-        "deleted_toast": "部署を削除しました",
-        "member_updated_toast": "メンバーを更新しました",
-        "delete_title": "部署を削除",
-        "delete_description": "{name}を削除しますか？プロジェクトは残り、メンバーは現在のプロジェクトへのアクセスを維持します。",
-        "leave_title": "部署から退出",
-        "leave_description": "{name}から退出しますか？この部署を通じて得たプロジェクトへのアクセスは失われます。",
-        "remove_title": "メンバーを削除",
-        "remove_description": "{name}をこの部署から削除しますか？この部署を通じて得たプロジェクトへのアクセスは失われます。",
-        "access_all": "すべてのプロジェクト",
-        "access_public": "公開プロジェクトのみ",
-        "self_join_hint": "自分で部署に参加すると、その部署の公開プロジェクトにアクセスできます。非公開プロジェクトへのアクセスは管理者が付与できます。",
-        "via_department": "{name}経由",
-        "via_department_tooltip": "部署を通じて追加されました。部署から退出すると、このアクセスは削除されます。",
-        "join_all": "すべての部署に参加",
-        "joined_all_toast": "{count, plural, one {#件の部署に参加しました} other {#件の部署に参加しました}}",
-        "member_access_title": "部署の権限",
-        "member_access_description": "部署ごとに、このメンバーがプロジェクトでできることを選択します。",
-        "invite_access_description": "部署の権限は、招待が承認されたときに付与されます。",
-        "access_none": "権限なし",
-        "access_view": "閲覧",
-        "access_edit": "編集",
-        "access_admin": "管理",
-        "access_view_hint": "すべての作業項目を閲覧できますが、変更はできません。",
-        "access_edit_hint": "作業項目を作成・更新できます。",
-        "access_admin_hint": "プロジェクトの設定とメンバーも管理できます。",
-        "member_access_saved_toast": "部署の権限を更新しました"
+        },
+        "leave_input_label": "続行するには、このワークスペースの名前を入力してください。",
+        "description": "このワークスペースへのアクセスを管理します。",
+        "leave_title": "ワークスペースから退出しますか？"
       },
       "billing_and_plans": {
         "heading": "請求とプラン",
@@ -159,7 +115,7 @@
         },
         "secret_key": {
           "title": "シークレットキー",
-          "message": "Webhookペイロードにサインインするためのトークンを生成"
+          "message": "Webhookペイロードに署名するためのトークンを生成"
         },
         "options": {
           "all": "すべてを送信",
@@ -218,14 +174,20 @@
             "title": "エラー！",
             "message": "APIトークンを削除できませんでした"
           }
-        }
+        },
+        "columns": {
+          "expires": "有効期限",
+          "last_used": "最終使用"
+        },
+        "expired": "期限切れ",
+        "not_used_yet": "未使用"
       },
       "integrations": {
         "title": "インテグレーション",
         "heading": "インテグレーション",
         "description": "人気のツールやサービスと接続して、ワークフローエコシステム全体で作業を同期します。",
-        "page_title": "Vegecoop のデータを利用可能なアプリや自分のアプリで利用できます。",
-        "page_description": "このワークスペースまたはあなたが使用しているすべての連携を表示します。"
+        "page_title": "Vegecoopのデータを既存のアプリや独自のアプリで利用できます。",
+        "page_description": "このワークスペースまたは自分が使用中のすべての連携を確認できます。"
       },
       "imports": {
         "title": "インポート",
@@ -235,7 +197,7 @@
       "worklogs": {
         "title": "作業ログ",
         "heading": "作業ログ",
-        "description": "あらゆるプロジェクトの誰の作業ログ（タイムシート）でもダウンロードできます。"
+        "description": "すべてのプロジェクトについて、任意のメンバーの作業ログ（タイムシート）をダウンロードできます。"
       },
       "group_syncing": {
         "title": "グループ同期",
@@ -456,7 +418,7 @@
         "app_consent_workspace_permissions_title": "{app}は以下を要求しています",
         "app_consent_user_permissions_title": "{app}は以下のリソースに対するユーザーの許可も要求できます。これらの権限はユーザーによってのみ要求され、承認されます。",
         "app_consent_accept_title": "承認することで",
-        "app_consent_accept_1": "アプリにVegecoop内外でアプリを使用できる場所であなたのVegecoopデータへのアクセスを許可します",
+        "app_consent_accept_1": "Vegecoop内外でこのアプリを使用する際に、Vegecoopデータへのアクセスを許可します",
         "app_consent_accept_2": "{app}のプライバシーポリシーと利用規約に同意します",
         "accepting": "承認中...",
         "accept": "承認",
@@ -490,7 +452,7 @@
         "contact_email_error": "連絡先メールは必須です",
         "invalid_contact_email_error": "無効な連絡先メール",
         "upload_attachments": "添付ファイルをアップロード",
-        "uploading_images": "アップロード中 {count} 画像{count, plural, one {s} other {s}}",
+        "uploading_images": "{count, plural, one {#枚の画像をアップロード中} other {#枚の画像をアップロード中}}",
         "drop_images_here": "画像をここにドラッグ&ドロップ",
         "click_to_upload_images": "画像をクリックしてアップロード",
         "invalid_file_or_exceeds_size_limit": "無効なファイルまたはサイズの制限を超えています ({size} MB)",
@@ -525,13 +487,61 @@
       "plane-intelligence": {
         "title": "Vegecoop AI",
         "heading": "Vegecoop AI",
-        "description": "あなたの作業がより知能的で速くなるように、ネイティブに接続されたAIを使用してください。"
+        "description": "作業やナレッジベースと直接連携するAIで、よりスマートかつ迅速に作業を進められます。"
       },
       "runners": {
         "title": "Vegecoop Runner",
         "heading": "スクリプト",
         "new_script": "新しいスクリプト",
         "description": "カスタムスクリプトと自動化ルールでワークフローを自動化します。"
+      },
+      "departments": {
+        "title": "部署",
+        "description": "部署のメンバーは、その部署のすべてのプロジェクトにアクセスできます。",
+        "empty_state": "部署はまだありません。",
+        "projects_count": "{count, plural, one {#件のプロジェクト} other {#件のプロジェクト}}",
+        "members_count": "{count, plural, one {#人のメンバー} other {#人のメンバー}}",
+        "join": "参加",
+        "leave": "退出",
+        "add_members": "メンバーを追加",
+        "no_members": "メンバーはまだいません",
+        "remove_member": "部署から削除",
+        "joined_toast": "{name}に参加しました",
+        "left_toast": "{name}から退出しました",
+        "members_added_toast": "メンバーを追加しました",
+        "member_removed_toast": "メンバーを削除しました",
+        "add_department": "部署を追加",
+        "name_placeholder": "部署名",
+        "prefix_placeholder": "接頭辞（例: SLS）",
+        "color": "色",
+        "created_toast": "部署を作成しました",
+        "updated_toast": "部署を更新しました",
+        "deleted_toast": "部署を削除しました",
+        "member_updated_toast": "メンバーを更新しました",
+        "delete_title": "部署を削除",
+        "delete_description": "{name}を削除しますか？プロジェクトは残り、メンバーは現在のプロジェクトへのアクセスを維持します。",
+        "leave_title": "部署から退出",
+        "leave_description": "{name}から退出しますか？この部署を通じて得たプロジェクトへのアクセスは失われます。",
+        "remove_title": "メンバーを削除",
+        "remove_description": "{name}をこの部署から削除しますか？この部署を通じて得たプロジェクトへのアクセスは失われます。",
+        "access_all": "すべてのプロジェクト",
+        "access_public": "公開プロジェクトのみ",
+        "self_join_hint": "自分で部署に参加すると、その部署の公開プロジェクトにアクセスできます。非公開プロジェクトへのアクセスは管理者が付与できます。",
+        "via_department": "{name}経由",
+        "via_department_tooltip": "部署を通じて追加されました。部署から退出すると、このアクセスは削除されます。",
+        "join_all": "すべての部署に参加",
+        "joined_all_toast": "{count, plural, one {#件の部署に参加しました} other {#件の部署に参加しました}}",
+        "member_access_title": "部署の権限",
+        "member_access_description": "部署ごとに、このメンバーがプロジェクトでできることを選択します。",
+        "invite_access_description": "部署の権限は、招待が承認されたときに付与されます。",
+        "access_none": "権限なし",
+        "access_view": "閲覧",
+        "access_edit": "編集",
+        "access_admin": "管理",
+        "access_view_hint": "すべての作業項目を閲覧できますが、変更はできません。",
+        "access_edit_hint": "作業項目を作成・更新できます。",
+        "access_admin_hint": "プロジェクトの設定とメンバーも管理できます。",
+        "member_access_saved_toast": "部署の権限を更新しました"
       }
     },
     "empty_state": {

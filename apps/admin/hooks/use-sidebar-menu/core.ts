@@ -4,9 +4,16 @@
  * See the LICENSE file for details.
  */
 
-import { Image, BrainCog, Cog, Mail, Users } from "lucide-react";
 // plane imports
-import { LockIcon, WorkspaceIcon } from "@plane/propel/icons";
+import {
+  AiStarFourOutline,
+  ImageOutline,
+  LockOutline,
+  MailOutline,
+  MembersOutline,
+  SettingsOutline,
+  WorkspaceOutline,
+} from "@makeplane/propel/icons";
 // types
 import type { TSidebarMenuItem } from "./types";
 
@@ -22,43 +29,43 @@ export type TCoreSidebarMenuKey =
 // name/description hold translation keys, resolved by useSidebarMenu().
 export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem> = {
   general: {
-    Icon: Cog,
+    Icon: SettingsOutline,
     name: "admin.sidebar.general.name",
     description: "admin.sidebar.general.description",
     href: `/general/`,
   },
   "team-activity": {
-    Icon: Users,
+    Icon: MembersOutline,
     name: "admin.sidebar.team_activity.name",
     description: "admin.sidebar.team_activity.description",
     href: `/team-activity/`,
   },
   email: {
-    Icon: Mail,
+    Icon: MailOutline,
     name: "admin.sidebar.email.name",
     description: "admin.sidebar.email.description",
     href: `/email/`,
   },
   workspace: {
-    Icon: WorkspaceIcon,
+    Icon: WorkspaceOutline,
     name: "admin.sidebar.workspaces.name",
     description: "admin.sidebar.workspaces.description",
     href: `/workspace/`,
   },
   authentication: {
-    Icon: LockIcon,
+    Icon: LockOutline,
     name: "admin.sidebar.authentication.name",
     description: "admin.sidebar.authentication.description",
     href: `/authentication/`,
   },
   ai: {
-    Icon: BrainCog,
+    Icon: AiStarFourOutline,
     name: "admin.sidebar.ai.name",
     description: "admin.sidebar.ai.description",
     href: `/ai/`,
   },
   image: {
-    Icon: Image,
+    Icon: ImageOutline,
     name: "admin.sidebar.image.name",
     description: "admin.sidebar.image.description",
     href: `/image/`,

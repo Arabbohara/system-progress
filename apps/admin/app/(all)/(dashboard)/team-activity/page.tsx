@@ -9,7 +9,8 @@ import useSWR from "swr";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { TeamActivityService } from "@plane/services";
-import { Avatar, Loader } from "@plane/ui";
+import { Avatar } from "@makeplane/propel/components/avatar";
+import { Loader } from "@plane/blocks/skeleton";
 import { calculateTimeAgo, getFileURL } from "@plane/utils";
 // components
 import { PageWrapper } from "@/components/common/page-wrapper";
@@ -42,10 +43,10 @@ const TeamActivityPage = observer(function TeamActivityPage(_props: Route.Compon
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <Avatar
-                    name={row.member.display_name}
+                    alt={row.member.display_name}
+                    fallback={row.member.display_name?.[0]?.toUpperCase()}
                     src={getFileURL(row.member.avatar_url ?? "")}
-                    size={32}
-                    shape="circle"
+                    size="lg"
                   />
                   <div>
                     <div className="text-14 font-medium text-primary">{row.member.display_name}</div>

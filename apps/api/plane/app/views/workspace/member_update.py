@@ -22,6 +22,12 @@ class MemberUpdateViewSet(BaseViewSet):
             "member", "workspace"
         )
 
+    # Explicit so the action carries its own authorization (BaseViewSet refuses unguarded actions)
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def list(self, request, slug):
+        serializer = MemberUpdateSerializer(self.get_queryset(), many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def create(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)

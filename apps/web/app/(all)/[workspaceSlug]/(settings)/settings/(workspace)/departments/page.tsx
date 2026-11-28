@@ -10,8 +10,8 @@ import useSWR from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { Button } from "@plane/propel/button";
-import { TOAST_TYPE, setToast } from "@plane/propel/toast";
+import { Button } from "@makeplane/propel/components/button";
+import { setToast } from "@plane/blocks/toast";
 import type { TDepartment } from "@plane/types";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -71,14 +71,14 @@ function DepartmentsSettingsPage({ params }: Route.ComponentProps) {
       await createDepartment(workspaceSlug, data);
       setIsCreating(false);
       setToast({
-        type: TOAST_TYPE.SUCCESS,
+        type: "success",
         title: t("success"),
         message: t("workspace_settings.settings.departments.created_toast"),
       });
     } catch (error) {
       const fieldError = error as { name?: string[]; prefix?: string[] } | undefined;
       setToast({
-        type: TOAST_TYPE.ERROR,
+        type: "error",
         title: t("error"),
         message: fieldError?.name?.[0] ?? fieldError?.prefix?.[0] ?? t("something_went_wrong_please_try_again"),
       });
@@ -90,13 +90,13 @@ function DepartmentsSettingsPage({ params }: Route.ComponentProps) {
     try {
       const joined = await joinDepartments(workspaceSlug);
       setToast({
-        type: TOAST_TYPE.SUCCESS,
+        type: "success",
         title: t("success"),
         message: t("workspace_settings.settings.departments.joined_all_toast", { count: joined.length }),
       });
     } catch (error) {
       setToast({
-        type: TOAST_TYPE.ERROR,
+        type: "error",
         title: t("error"),
         message: (error as { error?: string } | undefined)?.error ?? t("something_went_wrong_please_try_again"),
       });
@@ -126,13 +126,22 @@ function DepartmentsSettingsPage({ params }: Route.ComponentProps) {
             !isCreating && (
               <div className="flex items-center gap-2">
                 {unjoinedDepartmentCount > 0 && (
-                  <Button variant="secondary" size="lg" onClick={handleJoinAll} loading={isJoiningAll}>
-                    {t("workspace_settings.settings.departments.join_all")}
-                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    stretch="auto"
+                    label={t("workspace_settings.settings.departments.join_all")}
+                    onClick={() => void handleJoinAll()}
+                    loading={isJoiningAll}
+                  />
                 )}
-                <Button variant="primary" size="lg" onClick={() => setIsCreating(true)}>
-                  {t("workspace_settings.settings.departments.add_department")}
-                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  stretch="auto"
+                  label={t("workspace_settings.settings.departments.add_department")}
+                  onClick={() => setIsCreating(true)}
+                />
               </div>
             )
           }

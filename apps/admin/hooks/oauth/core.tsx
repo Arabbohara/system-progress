@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { KeyRound, Mails } from "lucide-react";
+import { KeyOutline, MailOutline } from "@makeplane/propel/icons";
 // types
 import type {
   TCoreInstanceAuthenticationModeKeys,
@@ -37,7 +37,7 @@ export const getCoreAuthenticationModesMap: (
     key: "unique-codes",
     name: t("admin.oauth.unique_codes.name"),
     description: t("admin.oauth.unique_codes.description"),
-    icon: <Mails className="h-6 w-6 p-0.5 text-tertiary" />,
+    icon: <MailOutline className="h-6 w-6 p-0.5 text-tertiary" />,
     config: <EmailCodesConfiguration disabled={disabled} updateConfig={updateConfig} />,
     enabledConfigKey: "ENABLE_MAGIC_LINK_LOGIN",
   },
@@ -45,7 +45,7 @@ export const getCoreAuthenticationModesMap: (
     key: "passwords-login",
     name: t("admin.oauth.passwords.name"),
     description: t("admin.oauth.passwords.description"),
-    icon: <KeyRound className="h-6 w-6 p-0.5 text-tertiary" />,
+    icon: <KeyOutline className="h-6 w-6 p-0.5 text-tertiary" />,
     config: <PasswordLoginConfiguration disabled={disabled} updateConfig={updateConfig} />,
     enabledConfigKey: "ENABLE_EMAIL_PASSWORD",
   },

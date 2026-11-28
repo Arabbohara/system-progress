@@ -136,6 +136,7 @@ class ProjectCreateSerializer(BaseSerializer):
             if not WorkspaceMember.objects.filter(
                 workspace_id=self.context["workspace_id"],
                 member_id=data.get("default_assignee"),
+                is_active=True,
             ).exists():
                 raise serializers.ValidationError("Default assignee should be a user in the workspace")
 
@@ -227,7 +228,8 @@ class ProjectSerializer(BaseSerializer):
 
     class Meta:
         model = Project
-        fields = "__all__"
+        # vegecoop: assignees are an internal-app field, not part of the public API contract
+        exclude = ["assignees"]
         read_only_fields = [
             "id",
             "emoji",
