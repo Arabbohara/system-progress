@@ -146,6 +146,10 @@ class Project(ChangeTrackerMixin, BaseModel):
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default="in_progress")
     # Staff in charge of the project, besides the lead. Separate from ProjectMember, which is access.
     assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="assigned_projects", blank=True)
+    # Who asked for the project, as free text: they may be outside the workspace (another office, a client)
+    requester = models.CharField(max_length=255, blank=True, default="")
+    # Rank set by hand among projects (1 comes first); finer than priority, blank when unranked
+    priority_order = models.PositiveIntegerField(null=True, blank=True)
 
     def __init__(self, *args, **kwargs):
         # Track if timezone is provided, if so, don't override it with the workspace timezone when saving
@@ -231,6 +235,12 @@ class Project(ChangeTrackerMixin, BaseModel):
         if update_fields is not None:
             # Materialize so the membership check below can't exhaust a generator before Django reads it.
             update_fields = kwargs["update_fields"] = tuple(update_fields)
+        # A project that reaches 100% progress is marked completed automatically
+        progress_persisted = update_fields is None or "progress" in update_fields
+        if progress_persisted and (self.progress or 0) >= 100 and self.status != "completed":
+            self.status = "completed"
+            if update_fields is not None and "status" not in update_fields:
+                update_fields = kwargs["update_fields"] = (*update_fields, "status")
         # A still-deferred timezone is not written, even when update_fields is None.
         timezone_persisted = "timezone" not in self.get_deferred_fields() and (
             update_fields is None or "timezone" in update_fields

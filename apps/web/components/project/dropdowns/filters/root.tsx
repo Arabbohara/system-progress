@@ -14,6 +14,7 @@ import { DateFilterSubmenu, isCustomDateFilterValue } from "@/components/common/
 import { MemberFilterSubmenu } from "@/components/common/filters/member-filter-submenu";
 // local imports
 import { FilterAccess } from "./access";
+import { FilterPriority } from "./priority";
 
 type Props = {
   displayFilters: TProjectDisplayFilters;
@@ -40,6 +41,12 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
       <FilterAccess
         appliedFilters={filters.access ?? null}
         handleUpdate={(val) => handleFiltersUpdate("access", val)}
+      />
+
+      {/* priority */}
+      <FilterPriority
+        appliedFilters={filters.priority ?? null}
+        handleUpdate={(val) => handleFiltersUpdate("priority", val)}
       />
 
       {/* lead */}

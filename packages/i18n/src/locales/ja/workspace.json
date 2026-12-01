@@ -183,7 +183,9 @@
       "manual": "手動",
       "name": "名前",
       "created_at": "作成日",
-      "members_length": "メンバー数"
+      "members_length": "メンバー数",
+      "priority_order": "優先順位",
+      "priority": "優先度"
     },
     "scope": {
       "my_projects": "自分のプロジェクト",

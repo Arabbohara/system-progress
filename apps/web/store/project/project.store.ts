@@ -566,6 +566,8 @@ export class ProjectStore implements IProjectStore {
       });
       const response = await this.projectService.updateProject(workspaceSlug, projectId, data);
       runInAction(() => {
+        // The server marks a project at 100% progress completed, which the optimistic update can't know
+        if (response?.status) set(this.projectMap, [projectId, "status"], response.status);
         this.isUpdatingProject = false;
       });
       return response;

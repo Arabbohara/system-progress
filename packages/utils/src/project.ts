@@ -74,6 +74,8 @@ export const shouldFilterProject = (
       const memberIds = project.members;
       fallsInFilters = fallsInFilters && filters.members.some((memberId) => memberIds?.includes(memberId));
     }
+    if (filterKey === "priority" && filters.priority && filters.priority.length > 0)
+      fallsInFilters = fallsInFilters && filters.priority.includes(project.priority ?? "none");
     if (filterKey === "created_at" && filters.created_at && filters.created_at.length > 0) {
       const createdDate = getDate(project.created_at);
       filters.created_at.forEach((dateFilter) => {
@@ -88,6 +90,14 @@ export const shouldFilterProject = (
   return fallsInFilters;
 };
 
+const PROJECT_PRIORITY_ORDER = ["urgent", "high", "medium", "low", "none"];
+
+/** Lower comes first: urgent, high, medium, low, none */
+export const projectPriorityIndex = (project: TProject): number => {
+  const index = PROJECT_PRIORITY_ORDER.indexOf(project.priority ?? "none");
+  return index === -1 ? PROJECT_PRIORITY_ORDER.length : index;
+};
+
 /**
  * @description orders projects based on the orderByKey
  * @param {TProject[]} projects
@@ -100,11 +110,32 @@ export const orderProjects = (projects: TProject[], orderByKey: TProjectOrderByO
 
   if (orderByKey === "sort_order") orderedProjects = sortBy(projects, [(p) => p.sort_order]);
   if (orderByKey === "name") orderedProjects = sortBy(projects, [(p) => p.name.toLowerCase()]);
-  if (orderByKey === "-name") orderedProjects = sortBy(projects, [(p) => p.name.toLowerCase()]).reverse();
+  if (orderByKey === "-name") orderedProjects = sortBy(projects, [(p) => p.name.toLowerCase()]).toReversed();
   if (orderByKey === "created_at") orderedProjects = sortBy(projects, [(p) => p.created_at]);
   if (orderByKey === "-created_at") orderedProjects = sortBy(projects, [(p) => !p.created_at]);
   if (orderByKey === "members_length") orderedProjects = sortBy(projects, [(p) => p.members?.length]);
-  if (orderByKey === "-members_length") orderedProjects = sortBy(projects, [(p) => p.members?.length]).reverse();
+  if (orderByKey === "-members_length") orderedProjects = sortBy(projects, [(p) => p.members?.length]).toReversed();
+  // Unranked projects stay last in both directions; ties fall back to priority, then name
+  if (orderByKey === "priority_order" || orderByKey === "-priority_order") {
+    const ranked = sortBy(
+      projects.filter((p) => p.priority_order != null),
+      [(p) => p.priority_order, (p) => projectPriorityIndex(p), (p) => p.name.toLowerCase()]
+    );
+    const unranked = sortBy(
+      projects.filter((p) => p.priority_order == null),
+      [(p) => projectPriorityIndex(p), (p) => p.name.toLowerCase()]
+    );
+    orderedProjects = [...(orderByKey === "priority_order" ? ranked : ranked.toReversed()), ...unranked];
+  }
+  // Urgent first; ties fall back to the hand-set rank, then name
+  if (orderByKey === "priority" || orderByKey === "-priority") {
+    const ordered = sortBy(projects, [
+      (p) => projectPriorityIndex(p),
+      (p) => p.priority_order ?? Number.MAX_SAFE_INTEGER,
+      (p) => p.name.toLowerCase(),
+    ]);
+    orderedProjects = orderByKey === "priority" ? ordered : ordered.toReversed();
+  }
 
   return orderedProjects;
 };

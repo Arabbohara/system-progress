@@ -75,6 +75,10 @@ export interface IPartialProject {
   status?: TProjectStatus;
   /** Staff in charge of the project besides the lead (separate from members, who have access) */
   assignee_ids?: string[];
+  /** Who asked for the project, as free text (they may be outside the workspace) */
+  requester?: string;
+  /** Rank set by hand among projects, 1 first; null when unranked */
+  priority_order?: number | null;
   // Timestamps
   created_at?: Date;
   updated_at?: Date;

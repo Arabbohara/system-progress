@@ -24,7 +24,9 @@ export function ProjectOrderByDropdown(props: Props) {
   const { onChange, value, isMobile = false } = props;
   const { t } = useTranslation();
 
-  const orderByDetails = PROJECT_ORDER_BY_OPTIONS.find((option) => value?.includes(option.key));
+  // Compare whole keys: "priority_order" contains "priority"
+  const baseKey = value?.replace(/^-/, "");
+  const orderByDetails = PROJECT_ORDER_BY_OPTIONS.find((option) => option.key === baseKey);
 
   const isDescending = value?.[0] === "-";
   const isOrderingDisabled = !!value && DISABLED_ORDERING_OPTIONS.has(value);
@@ -47,7 +49,7 @@ export function ProjectOrderByDropdown(props: Props) {
           <MenuItem
             key={option.key}
             label={t(option.i18n_label)}
-            selected={!!value?.includes(option.key)}
+            selected={option.key === baseKey}
             onClick={() => {
               if (isDescending)
                 onChange(option.key == "sort_order" ? option.key : (`-${option.key}` as TProjectOrderByOptions));

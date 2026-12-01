@@ -17,6 +17,7 @@ import {
   NewTabOutline,
   RestoreOutline,
   SettingsOutline,
+  UserOutline,
   UserPlusOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -31,6 +32,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { PriorityIcon } from "@plane/blocks/icons";
 import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IProject, IUserLite } from "@plane/types";
@@ -319,6 +321,22 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
                 {project.network === 0 && <LockOutline className="size-3 shrink-0 text-icon-secondary" />}
               </div>
             </div>
+            {/* priority and hand-set rank */}
+            {((project.priority && project.priority !== "none") || project.priority_order != null) && (
+              <div className="flex flex-wrap items-center gap-1.5 text-caption-md-regular">
+                {project.priority && project.priority !== "none" && (
+                  <span className="flex items-center gap-1 rounded-sm bg-layer-1 px-1.5 py-0.5 text-secondary">
+                    <PriorityIcon priority={project.priority} className="size-3" />
+                    {t(project.priority)}
+                  </span>
+                )}
+                {project.priority_order != null && (
+                  <span className="rounded-sm bg-accent-subtle px-1.5 py-0.5 text-accent-primary">
+                    {t("project_fields.priority_order_badge", { rank: project.priority_order })}
+                  </span>
+                )}
+              </div>
+            )}
             {/* lead */}
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
@@ -339,6 +357,18 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
                 </div>
               )}
             </div>
+            {/* requester */}
+            {project.requester && (
+              <div className="-mt-2 flex items-center gap-3">
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <UserOutline className="size-3.5 shrink-0 text-icon-tertiary" />
+                  <span className="text-caption-md-regular text-tertiary">{t("project_fields.requester")}</span>
+                </div>
+                <span className="truncate text-caption-md-regular text-secondary" title={project.requester}>
+                  {project.requester}
+                </span>
+              </div>
+            )}
           </div>
           {/* footer */}
           <div className="flex items-center justify-between gap-2 border-t border-subtle p-3">

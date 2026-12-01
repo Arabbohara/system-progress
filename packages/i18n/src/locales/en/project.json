@@ -12,7 +12,14 @@
     "status_description": "Completed and on-hold projects get their own tabs on the projects page. A project at 100% progress counts as completed.",
     "assignees": "Assignees",
     "assignees_description": "Staff in charge of this project besides the lead. They get access to the project automatically.",
-    "updated_toast": "Project updated."
+    "updated_toast": "Project updated.",
+    "requester": "Requester",
+    "requester_description": "Who asked for this project. Free text, so people outside the workspace can be entered too.",
+    "requester_placeholder": "Requester (e.g. Sales team, Ms. Tanaka)",
+    "priority_order": "Priority rank",
+    "priority_order_description": "Rank among projects, where 1 comes first. Leave blank for no rank.",
+    "priority_order_badge": "Rank {rank}",
+    "priority_order_invalid": "Enter a whole number of 1 or more."
   },
   "project_departments": {
     "title": "Projects by department",

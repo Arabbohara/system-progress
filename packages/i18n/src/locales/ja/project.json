@@ -12,7 +12,14 @@
     "status_description": "完成・保留のプロジェクトは、プロジェクト一覧でそれぞれのタブに表示されます。進捗100%のプロジェクトは完成として扱われます。",
     "assignees": "担当者",
     "assignees_description": "リーダー以外にこのプロジェクトを担当するスタッフです。選んだスタッフは自動でプロジェクトにアクセスできるようになります。",
-    "updated_toast": "プロジェクトを更新しました。"
+    "updated_toast": "プロジェクトを更新しました。",
+    "requester": "依頼者",
+    "requester_description": "このプロジェクトを依頼した人です。自由入力なので、社外や他部署の人も入力できます。",
+    "requester_placeholder": "依頼者（例：営業部 田中さん）",
+    "priority_order": "優先順位",
+    "priority_order_description": "プロジェクト間の優先順位です。1が最優先です。空欄にすると順位なしになります。",
+    "priority_order_badge": "優先順位 {rank}",
+    "priority_order_invalid": "1以上の整数を入力してください。"
   },
   "project_departments": {
     "title": "部門別プロジェクト数",

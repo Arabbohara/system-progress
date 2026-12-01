@@ -73,6 +73,8 @@ export const HomeMyActiveProjects = observer(function HomeMyActiveProjects() {
         .sort(
           (a, b) =>
             Number(a.isOnHold) - Number(b.isOnHold) ||
+            (a.project.priority_order ?? Number.MAX_SAFE_INTEGER) -
+              (b.project.priority_order ?? Number.MAX_SAFE_INTEGER) ||
             projectPriorityRank(a.project) - projectPriorityRank(b.project) ||
             openCount(b.progress) - openCount(a.progress) ||
             (b.project.progress ?? 0) - (a.project.progress ?? 0)
@@ -127,6 +129,11 @@ export const HomeMyActiveProjects = observer(function HomeMyActiveProjects() {
                 {project.priority && PRIORITY_BADGE[project.priority] && (
                   <span className={cn("rounded-sm px-1.5 py-0.5", PRIORITY_BADGE[project.priority])}>
                     {t(project.priority)}
+                  </span>
+                )}
+                {project.priority_order != null && (
+                  <span className="rounded-sm bg-accent-subtle px-1.5 py-0.5 text-accent-primary">
+                    {t("project_fields.priority_order_badge", { rank: project.priority_order })}
                   </span>
                 )}
                 {isOnHold && (

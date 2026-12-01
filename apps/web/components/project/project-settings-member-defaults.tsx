@@ -5,7 +5,7 @@
  */
 
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 import useSWR from "swr";
@@ -15,6 +15,7 @@ import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { IProject, IUserLite, IWorkspace, TProjectStatus } from "@plane/types";
 import { Select } from "@plane/blocks/select";
+import { InputField } from "@makeplane/propel/components/input-field";
 import { Switch } from "@makeplane/propel/components/switch";
 import { Loader } from "@plane/blocks/skeleton";
 // constants
@@ -48,6 +49,67 @@ function DefaultSettingItem({ title, description, children }: TDefaultSettingIte
       </div>
       <div className="w-full max-w-48 sm:max-w-72">{children}</div>
     </div>
+  );
+}
+
+type TSaveOnBlurInputProps = {
+  id: string;
+  label: string;
+  placeholder?: string;
+  value: string;
+  type?: "text" | "number";
+  maxLength?: number;
+  disabled?: boolean;
+  /** Returns an error message to show instead of saving, or null when the draft is valid */
+  validate?: (draft: string) => string | null;
+  onSave: (draft: string) => Promise<void>;
+};
+
+/** A text field that saves when it loses focus or on Enter, and only when the value changed */
+function SaveOnBlurInput(props: TSaveOnBlurInputProps) {
+  const { id, label, placeholder, value, type = "text", maxLength, disabled, validate, onSave } = props;
+  const [draft, setDraft] = useState(value);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraft(value);
+    setError(null);
+  }, [value]);
+
+  const save = async () => {
+    const next = draft.trim();
+    if (next === value) return;
+    const validationError = validate?.(next) ?? null;
+    setError(validationError);
+    if (validationError) return;
+    try {
+      await onSave(next);
+    } catch {
+      setDraft(value);
+    }
+  };
+
+  return (
+    <InputField
+      size="md"
+      orientation="vertical"
+      id={id}
+      name={id}
+      type={type}
+      min={type === "number" ? 1 : undefined}
+      step={type === "number" ? 1 : undefined}
+      maxLength={maxLength}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => void save()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+      placeholder={placeholder}
+      aria-label={label}
+      error={error ?? undefined}
+      disabled={disabled}
+    />
   );
 }
 
@@ -125,7 +187,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
       });
   };
 
-  const updateField = async (data: Partial<IProject>) => {
+  const updateField = async (data: Partial<IProject>, { rethrow = false } = {}) => {
     if (!workspaceSlug || !projectId) return;
     try {
       await updateProject(workspaceSlug, projectId, data);
@@ -133,6 +195,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
     } catch (error) {
       console.error(error);
       setToast({ title: t("toast.error"), type: "error", message: t("something_went_wrong") });
+      if (rethrow) throw error;
     }
   };
 
@@ -202,6 +265,20 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
             />
           </DefaultSettingItem>
           <DefaultSettingItem
+            title={t("project_fields.requester")}
+            description={t("project_fields.requester_description")}
+          >
+            <SaveOnBlurInput
+              id="project-requester"
+              label={t("project_fields.requester")}
+              placeholder={t("project_fields.requester_placeholder")}
+              value={currentProjectDetails.requester ?? ""}
+              maxLength={255}
+              disabled={!isAdmin}
+              onSave={(requester) => updateField({ requester }, { rethrow: true })}
+            />
+          </DefaultSettingItem>
+          <DefaultSettingItem
             title={t("project_fields.priority")}
             description={t("project_fields.priority_description")}
           >
@@ -210,6 +287,25 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
               onChange={(priority) => void updateField({ priority })}
               variant="select-md"
               disabled={!isAdmin}
+            />
+          </DefaultSettingItem>
+          <DefaultSettingItem
+            title={t("project_fields.priority_order")}
+            description={t("project_fields.priority_order_description")}
+          >
+            <SaveOnBlurInput
+              id="project-priority-order"
+              type="number"
+              label={t("project_fields.priority_order")}
+              placeholder={t("project_fields.priority_order")}
+              value={currentProjectDetails.priority_order?.toString() ?? ""}
+              disabled={!isAdmin}
+              validate={(draft) =>
+                draft === "" || /^[1-9]\d*$/.test(draft) ? null : t("project_fields.priority_order_invalid")
+              }
+              onSave={(draft) =>
+                updateField({ priority_order: draft === "" ? null : Number(draft) }, { rethrow: true })
+              }
             />
           </DefaultSettingItem>
           <DefaultSettingItem title={t("project_status.label")} description={t("project_fields.status_description")}>

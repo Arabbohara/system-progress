@@ -224,6 +224,8 @@ class ProjectViewSet(BaseViewSet):
             "progress",
             "priority",
             "status",
+            "requester",
+            "priority_order",
             "cycle_view",
             "issue_views_view",
             "module_view",

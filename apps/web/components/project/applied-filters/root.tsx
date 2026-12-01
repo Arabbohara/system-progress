@@ -18,6 +18,7 @@ import { replaceUnderscoreIfSnakeCase } from "@plane/utils";
 import { AppliedAccessFilters } from "./access";
 import { AppliedDateFilters } from "./date";
 import { AppliedMembersFilters } from "./members";
+import { AppliedProjectPriorityFilters } from "./priority";
 import { AppliedProjectDisplayFilters } from "./project-display-filters";
 import { APPLIED_FILTER_GROUP_CLASSNAME } from "@/components/common/removable-chip";
 
@@ -63,7 +64,8 @@ export function ProjectAppliedFiltersList(props: Props) {
           if (!value) return;
           if (Array.isArray(value) && value.length === 0) return;
 
-          const filterLabel = replaceUnderscoreIfSnakeCase(filterKey);
+          const filterLabel =
+            filterKey === "priority" ? t("project_fields.priority") : replaceUnderscoreIfSnakeCase(filterKey);
 
           return (
             <div key={filterKey} className={APPLIED_FILTER_GROUP_CLASSNAME}>
@@ -73,6 +75,13 @@ export function ProjectAppliedFiltersList(props: Props) {
                   <AppliedAccessFilters
                     editable={isEditingAllowed}
                     handleRemove={(val) => handleRemoveFilter("access", val)}
+                    values={value}
+                  />
+                )}
+                {filterKey === "priority" && (
+                  <AppliedProjectPriorityFilters
+                    editable={isEditingAllowed}
+                    handleRemove={(val) => handleRemoveFilter("priority", val)}
                     values={value}
                   />
                 )}

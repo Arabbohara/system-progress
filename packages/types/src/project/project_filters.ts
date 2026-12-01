@@ -11,7 +11,11 @@ export type TProjectOrderByOptions =
   | "created_at"
   | "-created_at"
   | "members_length"
-  | "-members_length";
+  | "-members_length"
+  | "priority_order"
+  | "-priority_order"
+  | "priority"
+  | "-priority";
 
 export type TProjectDisplayFilters = {
   my_projects?: boolean;
@@ -26,6 +30,7 @@ export type TProjectFilters = {
   lead?: string[] | null;
   members?: string[] | null;
   created_at?: string[] | null;
+  priority?: string[] | null;
 };
 
 export type TProjectStoredFilters = {

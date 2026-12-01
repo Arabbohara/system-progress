@@ -58,6 +58,14 @@ class ProjectSerializer(BaseSerializer):
             raise serializers.ValidationError(detail="ASSIGNEE_NOT_A_WORKSPACE_MEMBER")
         return assignees
 
+    def validate_priority_order(self, priority_order):
+        if priority_order is not None and priority_order < 1:
+            raise serializers.ValidationError(detail="PRIORITY_ORDER_MUST_BE_POSITIVE")
+        return priority_order
+
+    def validate_requester(self, requester):
+        return (requester or "").strip()
+
     def validate_name(self, name):
         project_id = self.instance.id if self.instance else None
         workspace_id = self.context["workspace_id"]

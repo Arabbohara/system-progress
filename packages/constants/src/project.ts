@@ -86,6 +86,14 @@ export const PROJECT_ORDER_BY_OPTIONS: {
     key: "members_length",
     i18n_label: "workspace_projects.sort.members_length",
   },
+  {
+    key: "priority_order",
+    i18n_label: "workspace_projects.sort.priority_order",
+  },
+  {
+    key: "priority",
+    i18n_label: "workspace_projects.sort.priority",
+  },
 ];
 
 export const PROJECT_DISPLAY_FILTER_OPTIONS: {

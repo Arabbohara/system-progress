@@ -14,6 +14,7 @@ import { ChevronDownOutline, ChevronRightOutline } from "@makeplane/propel/icons
 import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { getFileURL } from "@plane/utils";
+import { PriorityIcon } from "@plane/blocks/icons";
 // hooks
 import { useDepartment } from "@/hooks/store/use-department";
 import { useMember } from "@/hooks/store/use-member";
@@ -168,6 +169,33 @@ export const ProjectDepartmentSummary = observer(function ProjectDepartmentSumma
                               </span>
                               <span className="flex-1 truncate">{project.name}</span>
                             </Link>
+                            <span className="flex w-28 flex-shrink-0 items-center gap-1.5 text-12">
+                              {project.priority && project.priority !== "none" && (
+                                <span
+                                  className="flex items-center gap-1 text-secondary"
+                                  title={t("project_fields.priority")}
+                                >
+                                  <PriorityIcon priority={project.priority} className="size-3" />
+                                  {t(project.priority)}
+                                </span>
+                              )}
+                              {project.priority_order != null && (
+                                <span
+                                  className="rounded-sm bg-accent-subtle px-1 text-11 text-accent-primary"
+                                  title={t("project_fields.priority_order")}
+                                >
+                                  #{project.priority_order}
+                                </span>
+                              )}
+                            </span>
+                            <span
+                              className="w-32 flex-shrink-0 truncate text-12 text-tertiary"
+                              title={
+                                project.requester ? `${t("project_fields.requester")}: ${project.requester}` : undefined
+                              }
+                            >
+                              {project.requester ? `${t("project_fields.requester")}: ${project.requester}` : ""}
+                            </span>
                             {lead ? (
                               <span className="flex w-48 flex-shrink-0 items-center gap-1">
                                 <Link
